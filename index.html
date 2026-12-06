@@ -156,10 +156,12 @@ svg{display:block}
 .map-top>*{pointer-events:auto}
 .map-top .iconbtn{background:#fff;box-shadow:var(--shadow);width:52px;height:52px;border-radius:14px}
 .map-top .search{flex:1;background:#fff;box-shadow:var(--shadow)}
-.hint{position:absolute;left:50%;transform:translateX(-50%);top:calc(76px + var(--safe-t));z-index:30;background:rgba(25,31,40,.86);color:#fff;
+.hint{position:absolute;left:50%;transform:translateX(-50%);top:calc(124px + var(--safe-t));z-index:30;background:rgba(25,31,40,.86);color:#fff;
   font-size:14px;font-weight:600;padding:10px 16px;border-radius:999px;white-space:nowrap;pointer-events:none;transition:opacity .25s}
 .hint[hidden]{display:block;opacity:0}
-.mybtn{position:absolute;right:12px;bottom:calc(96px + var(--safe-b));z-index:30;width:48px;height:48px;border-radius:14px;background:#fff;box-shadow:var(--shadow);display:grid;place-items:center}
+.mybtn{position:absolute;left:76px;top:calc(72px + var(--safe-t));z-index:30;height:40px;padding:0 14px 0 10px;border-radius:999px;background:#fff;box-shadow:var(--shadow);
+  display:flex;align-items:center;gap:6px;font-size:14px;font-weight:700;color:var(--ink)}
+.mybtn:active{background:var(--gray)}
 .mk{transform:translate(-50%,-100%);cursor:pointer;filter:drop-shadow(0 3px 6px rgba(0,0,0,.25))}
 .mk .b{background:var(--brand);color:#fff;font-size:12px;font-weight:700;padding:5px 9px;border-radius:999px;white-space:nowrap;max-width:140px;overflow:hidden;text-overflow:ellipsis;border:2px solid #fff}
 .mk .t{width:0;height:0;margin:-1px auto 0;border:7px solid transparent;border-top-color:var(--brand);border-bottom:0}
@@ -167,6 +169,29 @@ svg{display:block}
 .mk.pin .b{background:var(--red)}.mk.pin .t{border-top-color:var(--red)}
 .me{width:18px;height:18px;border-radius:50%;background:#3182F6;border:3px solid #fff;box-shadow:0 0 0 6px rgba(49,130,246,.22);transform:translate(-50%,-50%)}
 .leaflet-div-icon{background:none!important;border:0!important}
+.mk.place .b{background:#1E6BFF}.mk.place .t{border-top-color:#1E6BFF}
+.pw{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(16px + var(--safe-b));width:min(560px,calc(100% - 24px));z-index:40;background:#fff;
+  border-radius:20px;box-shadow:0 10px 34px rgba(25,31,40,.22);padding:18px 18px 16px;animation:pwUp .22s ease-out}
+.pw[hidden]{display:none}
+@keyframes pwUp{from{transform:translate(-50%,16px);opacity:0}}
+.pw-x{position:absolute;right:10px;top:10px;width:40px;height:40px;border-radius:12px;display:grid;place-items:center}
+.pw-x:hover{background:var(--gray)}
+.pw-n{font-size:20px;font-weight:800;line-height:1.3;padding-right:40px}
+.pw-n small{font-size:13px;font-weight:500;color:var(--ink3);margin-left:6px}
+.pw-m{margin-top:6px;font-size:14px;color:var(--ink2)}
+.pw-m b{color:#1E6BFF;font-weight:700;margin-right:6px}
+.pw-j{font-size:13px;color:var(--ink3);margin-top:2px}
+.pw-tel{font-size:14px;color:var(--ink2);margin-top:4px}
+.pw-acts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:14px}
+.pw-acts a{height:44px;border-radius:12px;background:var(--gray);display:flex;align-items:center;justify-content:center;gap:5px;font-size:14px;font-weight:700;color:var(--ink);text-decoration:none}
+.pw-acts a.to{background:#E8F0FF;color:#1E6BFF}
+.pw .btn{width:100%;margin-top:8px;height:50px}
+.pw-more{margin-top:10px;border-top:1px solid var(--gray);padding-top:8px}
+.pw-more summary{font-size:13px;font-weight:600;color:var(--ink3);cursor:pointer;padding:4px 0;list-style:none}
+.pw-more summary::-webkit-details-marker{display:none}
+.pw-more ul{list-style:none;margin:4px 0 0;padding:0;max-height:150px;overflow:auto}
+.pw-more li button{width:100%;text-align:left;padding:8px 2px;display:flex;gap:8px;font-size:14px;border-bottom:1px solid var(--gray)}
+.pw-more li span{color:var(--ink3);margin-left:auto;white-space:nowrap}
 .attrib{position:absolute;left:8px;bottom:calc(4px + var(--safe-b));font-size:10px;color:#666;z-index:25;background:rgba(255,255,255,.75);padding:1px 5px;border-radius:4px}
 .attrib a{color:inherit}
 #mapScr .fab{z-index:30}
@@ -181,7 +206,8 @@ svg{display:block}
     </form>
   </div>
   <div class="hint" id="hint" hidden></div>
-  <button class="mybtn" id="myBtn" aria-label="내 위치"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#191F28" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></button>
+  <button class="mybtn" id="myBtn"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#191F28" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>내 위치로</button>
+  <div class="pw" id="pw" hidden></div>
   <button class="fab" id="toList">
     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>
     리스트로 보기
@@ -202,6 +228,9 @@ svg{display:block}
 .sh-foot .btn{flex:1}
 .sh-foot .btn.del,.sh-foot .btn.sub{flex:0 0 auto}
 .sh-title{font-size:22px;font-weight:800;line-height:1.3;margin:4px 0 4px}
+.sh-head{display:flex;align-items:flex-start;gap:12px}.sh-head .sh-title{flex:1}
+.close-btn{flex:none;height:36px;padding:0 14px;border-radius:10px;background:var(--gray);font-size:14px;font-weight:700;color:var(--ink2);margin-top:2px}
+.close-btn:hover{background:#E5E8EB}
 .sh-addr{font-size:14px;color:var(--ink2)}
 .sh-addr span{display:block}
 .f{margin-top:22px}
@@ -221,12 +250,19 @@ textarea.in{height:88px;padding:12px 14px;resize:vertical}
 .stars button:active svg{transform:scale(.88)}
 .tbtn{display:flex;align-items:center;justify-content:space-between;text-align:left;font-weight:600}
 .tbtn.ph{color:var(--ink3);font-weight:400}
+.tbtn:disabled{cursor:not-allowed;filter:blur(1.5px);opacity:.45;pointer-events:none}
 .check{display:flex;align-items:center;gap:10px;margin-top:10px;font-size:15px;font-weight:600;color:var(--ink2);min-height:44px}
 .check i{width:24px;height:24px;border-radius:7px;border:2px solid #C9CED4;display:grid;place-items:center;flex:none}
 .check.on{color:var(--ink)}
 .check.on i{background:var(--brand);border-color:var(--brand)}
 .check.on i::after{content:"";width:10px;height:6px;border:solid #fff;border-width:0 0 2.5px 2.5px;transform:translateY(-1px) rotate(-45deg)}
-.pwrow{display:flex;gap:8px}
+.pwrow{display:flex;gap:6px}
+.pwtab{display:flex;flex:none;background:var(--gray);border-radius:12px;padding:4px;gap:2px}
+.pwtab[hidden]{display:none}
+.pwtab button{position:relative;width:44px;height:44px;border-radius:9px;font-size:15px;font-weight:700;color:var(--ink3)}
+.pwtab button.on{background:#fff;color:var(--brand);box-shadow:0 1px 4px rgba(0,0,0,.1)}
+.pwtab button.has::after{content:"";position:absolute;top:6px;right:6px;width:6px;height:6px;border-radius:50%;background:var(--brand)}
+.pwtab button:disabled{opacity:.4}
 .pwrow .in:disabled{color:var(--ink3)}
 .none-btn{flex:none;height:52px;padding:0 16px;border-radius:12px;background:var(--gray);font-size:15px;font-weight:600;color:var(--ink2)}
 .none-btn.on{background:var(--brand-l);color:var(--brand);box-shadow:inset 0 0 0 1.5px var(--brand)}
@@ -450,21 +486,42 @@ const MapA = {
       }).catch(() => ({}));
   },
 
-  /* 지역·주소 검색 → 좌표 */
-  search(q){
-    if (this.kind === 'kakao') return new Promise(res => {
-      this.geo.addressSearch(q, (r, s) => {
-        if (s === kakao.maps.services.Status.OK && r[0]) return res({ lat: +r[0].y, lng: +r[0].x, label: r[0].address_name });
-        this.places.keywordSearch(q, (r2, s2) => {
-          if (s2 === kakao.maps.services.Status.OK && r2[0]) return res({ lat: +r2[0].y, lng: +r2[0].x, label: r2[0].place_name });
-          res(null);
-        });
+  /* 검색 → 결과 목록 (가까운 순). 지역명은 주소검색, 상호명은 키워드검색 */
+  search(q, near){
+    const regionish = /(특별시|광역시|시|도|구|군|동|읍|면|리|가|로|길)$/.test(q.replace(/\s+/g, '')) || /\d+(-\d+)?$/.test(q);
+    if (this.kind === 'kakao'){
+      const OK = kakao.maps.services.Status.OK;
+      const fromPlace = p => ({ lat: +p.y, lng: +p.x, name: p.place_name, cat: (p.category_name || '').split(' > ').pop(),
+        road: p.road_address_name || '', jibun: p.address_name || '', phone: p.phone || '', url: p.place_url || '', kind: 'place' });
+      const fromAddr = a => ({ lat: +a.y, lng: +a.x, name: (a.road_address && a.road_address.building_name) || a.address_name, cat: '주소',
+        road: a.road_address ? a.road_address.address_name : '', jibun: a.address ? a.address.address_name : a.address_name, phone: '', url: '', kind: 'addr' });
+      const kw = () => new Promise(r => {
+        const opt = { size: 15 };
+        if (near){ opt.location = new kakao.maps.LatLng(near.lat, near.lng); opt.sort = kakao.maps.services.SortBy.DISTANCE; }
+        this.places.keywordSearch(q, (d, s) => r(s === OK ? d.map(fromPlace) : []), opt);
       });
-    });
-    return fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&countrycodes=kr&accept-language=ko&limit=1&q=' + encodeURIComponent(q))
-      .then(r => r.json()).then(a => a[0] ? { lat: +a[0].lat, lng: +a[0].lon, label: a[0].display_name.split(', ').slice(0, 2).join(' ') } : null)
-      .catch(() => null);
-  }
+      const ad = () => new Promise(r => this.geo.addressSearch(q, (d, s) => r(s === OK ? d.map(fromAddr) : [])));
+      return (async () => {
+        let a = regionish ? await ad() : await kw();
+        if (!a.length) a = regionish ? await kw() : await ad();
+        return a;
+      })();
+    }
+    return fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&countrycodes=kr&accept-language=ko&limit=10&q=' + encodeURIComponent(q))
+      .then(r => r.json()).then(a => a.map(x => ({ lat: +x.lat, lng: +x.lon, name: x.name || x.display_name.split(', ')[0], cat: '',
+        road: '', jibun: x.display_name.split(', ').reverse().filter(v => !/^\d{5}$/.test(v) && v !== '대한민국').join(' '), phone: '', url: '', kind: 'place' })))
+      .then(a => near ? a.sort((p, q2) => distM(near, p) - distM(near, q2)) : a)
+      .catch(() => []);
+  },
+  setPlace(r){
+    this.clearPlace();
+    const el = document.createElement('div'); el.className = 'mk place';
+    el.innerHTML = '<div class="b"></div><div class="t"></div>';
+    el.querySelector('.b').textContent = r.name;
+    el.addEventListener('click', e => { e.stopPropagation(); this.lastOverlayClick = Date.now(); showPlace(r); });
+    this.place = this._overlay(r.lat, r.lng, el, 6);
+  },
+  clearPlace(){ if (this.place){ this.place.remove(); this.place = null; } }
 };
 
 /* =========================================================
@@ -478,7 +535,7 @@ function show(id, push = true){
   if (id === 'mapScr') MapA.load().then(() => { MapA.relayout(); drawMap(); }).catch(e => toast(e.message));
 }
 function back(){
-  closeSheet();
+  closeSheet(); if (!$('#pw').hidden) hidePlace(true);
   stack.pop(); const prev = stack[stack.length - 1] || 'home';
   if (prev === 'home') stack = ['home'];
   show(prev, false);
@@ -522,7 +579,7 @@ function chipsOf(t){
   const c = [];
   if (t.gender) c.push(['p', t.gender === '분리' ? '남녀 분리' : t.gender]);
   if (t.allday || t.hours === '24시간') c.push(['p', '24시간']);
-  else if (t.hours) c.push(['', t.hours]);
+  else if (t.hours && !t.storeOnly) c.push(['', t.hours]);
   if (t.storeOnly) c.push(['', '매장 운영시간 내']);
   if (t.password === '없음') c.push(['', '비밀번호 없음']);
   else if (t.password) c.push(['', '비밀번호 있음']);
@@ -555,25 +612,76 @@ $('#toMap').addEventListener('click', () => { S.mode = 'find'; show('mapScr'); }
 $('#toList').addEventListener('click', () => { closeSheet(); if (stack.includes('list')) back(); else { stack = ['home']; show('list'); renderList(); } });
 
 /* ---------------- 검색 (리스트·지도 공통) ---------------- */
+let results = [];
 document.querySelectorAll('[data-search]').forEach(f => f.addEventListener('submit', async e => {
   e.preventDefault();
   const inp = f.querySelector('input'); const q = inp.value.trim(); if (!q) return;
   inp.blur();
   await MapA.load().catch(() => {});
-  const r = await MapA.search(q);
-  if (!r) return toast('‘' + q + '’ 위치를 찾지 못했어요');
+  const near = S.me || S.origin || mapCenter() || C.DEFAULT_CENTER;
+  results = await MapA.search(q, near);
+  if (!results.length) return toast('‘' + q + '’ 검색 결과가 없어요');
+  const r = results[0];
   if (f.closest('#list')){
-    S.origin = { lat: r.lat, lng: r.lng }; S.isMe = false; S.originLabel = r.label || q;
+    S.origin = { lat: r.lat, lng: r.lng }; S.isMe = false; S.originLabel = r.name || q;
     $('#locLabel').innerHTML = '<b>' + esc(S.originLabel) + '</b> 기준';
     renderList();
   } else {
-    MapA.center(r.lat, r.lng, true);
-    if (S.mode === 'find'){ S.origin = { lat: r.lat, lng: r.lng }; S.isMe = false; S.originLabel = r.label || q; }
+    showPlace(r);
   }
 }));
+function mapCenter(){
+  if (!MapA.map) return null;
+  if (MapA.kind === 'kakao'){ const c = MapA.map.getCenter(); return { lat: c.getLat(), lng: c.getLng() }; }
+  const c = MapA.map.getCenter(); return { lat: c.lat, lng: c.lng };
+}
+
+/* ---------------- 장소 위젯 (검색 결과 카드) ---------------- */
+function showPlace(r){
+  closeSheet();
+  MapA.setPlace(r); MapA.center(r.lat, r.lng, true);
+  $('#hint').hidden = true; $('#toList').style.display = 'none';
+  const d = S.me ? distM(S.me, r) : null;
+  const nm = encodeURIComponent(r.name);
+  const others = results.filter(x => x !== r).slice(0, 10);
+  const w = $('#pw');
+  w.innerHTML = `
+    <button class="pw-x" id="pwX" aria-label="닫기"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#4E5968" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    <div class="pw-n">${esc(r.name)}${r.cat ? `<small>${esc(r.cat)}</small>` : ''}</div>
+    <div class="pw-m">${d != null ? `<b>${fmtD(d)}</b>` : ''}${esc(r.road || r.jibun)}</div>
+    ${r.road && r.jibun ? `<div class="pw-j">지번 ${esc(r.jibun)}</div>` : ''}
+    ${r.phone ? `<div class="pw-tel">${esc(r.phone)}</div>` : ''}
+    <div class="pw-acts">
+      <a href="https://map.kakao.com/link/from/${nm},${r.lat},${r.lng}" target="_blank" rel="noopener">출발</a>
+      <a class="to" href="https://map.kakao.com/link/to/${nm},${r.lat},${r.lng}" target="_blank" rel="noopener">도착</a>
+      <a href="${esc(r.url || `https://map.kakao.com/link/map/${nm},${r.lat},${r.lng}`)}" target="_blank" rel="noopener">상세보기</a>
+    </div>
+    <button class="btn pri" id="pwGo">${S.mode === 'add' ? '여기에 화장실 정보 추가' : '이 근처 화장실 보기'}</button>
+    ${others.length ? `<details class="pw-more"><summary>다른 검색 결과 ${others.length}개 보기</summary><ul>${others.map((x, i) =>
+      `<li><button type="button" data-i="${results.indexOf(x)}">${esc(x.name)}<span>${S.me ? fmtD(distM(S.me, x)) : esc((x.road || x.jibun).split(' ').slice(0, 3).join(' '))}</span></button></li>`).join('')}</ul></details>` : ''}`;
+  w.hidden = false;
+  $('#pwX').onclick = hidePlace;
+  w.querySelectorAll('.pw-more button').forEach(b => b.onclick = () => showPlace(results[+b.dataset.i]));
+  $('#pwGo').onclick = () => {
+    if (S.mode === 'add'){
+      hidePlace(true);
+      MapA.setPin(r.lat, r.lng);
+      openForm({ lat: r.lat, lng: r.lng, jibun: r.jibun, road: r.road, building: r.kind === 'place' ? r.name : '' });
+    } else {
+      S.origin = { lat: r.lat, lng: r.lng }; S.isMe = false; S.originLabel = r.name;
+      hidePlace();
+      stack = ['home']; show('list'); $('#locLabel').innerHTML = '<b>' + esc(S.originLabel) + '</b> 기준'; renderList();
+    }
+  };
+}
+function hidePlace(keepHint){
+  $('#pw').hidden = true; MapA.clearPlace();
+  if (S.mode === 'find') $('#toList').style.display = '';
+  else if (keepHint !== true) $('#hint').hidden = false;
+}
 
 /* ---------------- 지도 그리기 ---------------- */
-function drawMap(){
+function drawMap(recenter = true){
   MapA.clear(); MapA.clearPin();
   Store.cache.forEach(t => MapA.addMark(t, t2 => { MapA.select(t2.id); S.mode === 'add' ? openForm(t2) : openDetail(t2); }));
   if (S.me) MapA.setMe(S.me);
@@ -581,9 +689,10 @@ function drawMap(){
   if (S.mode === 'add'){
     hint.textContent = '화장실이 있는 건물 위치를 지도에서 눌러주세요'; hint.hidden = false;
     $('#toList').style.display = 'none';
-    MapA.center((S.me || S.origin || C.DEFAULT_CENTER).lat, (S.me || S.origin || C.DEFAULT_CENTER).lng, true);
+    if (recenter) MapA.center((S.me || S.origin || C.DEFAULT_CENTER).lat, (S.me || S.origin || C.DEFAULT_CENTER).lng, true);
   } else {
     hint.hidden = true; $('#toList').style.display = '';
+    if (!recenter) return;
     const near = sorted().slice(0, 8);
     const o = S.origin || C.DEFAULT_CENTER;
     near.length ? MapA.fit([o, ...near]) : MapA.center(o.lat, o.lng, true);
@@ -591,6 +700,7 @@ function drawMap(){
 }
 MapA.load().then(() => MapA.onClick(async (lat, lng) => {
   if (S.mode !== 'add') return;
+  if (!$('#pw').hidden) hidePlace(true);
   $('#hint').hidden = true;
   MapA.setPin(lat, lng);
   const addr = await MapA.reverse(lat, lng);
@@ -600,6 +710,7 @@ $('#myBtn').addEventListener('click', async () => {
   const p = await locate();
   if (!p) return toast('위치 권한을 허용해주세요');
   S.me = p; MapA.setMe(p); MapA.center(p.lat, p.lng, true);
+  if (S.mode === 'find'){ S.origin = p; S.isMe = true; S.originLabel = '현재 위치'; }
 });
 
 /* ---------------- 정보 추가 ---------------- */
@@ -633,8 +744,8 @@ function openDetail(t){
   const d = o ? distM(o, t) : null;
   const kakaoLink = `https://map.kakao.com/link/to/${encodeURIComponent(t.place || t.building || '화장실')},${t.lat},${t.lng}`;
   const rows = [
-    ['지번 주소', t.jibun], ['도로명', t.road], ['위치', t.floor], ['개방 시간', (t.allday ? '24시간' : t.hours) + (t.storeOnly ? '\n매장 운영시간 내에만 이용 가능' : '')],
-    ['비밀번호', t.password], ['청결도', t.rating ? '★'.repeat(t.rating) + '☆'.repeat(5 - t.rating) : ''], ['메모', t.memo],
+    ['지번 주소', t.jibun], ['도로명', t.road], ['위치', t.floor], ['개방 시간', t.storeOnly ? '매장 운영시간 내에만 이용 가능' : (t.allday ? '24시간' : t.hours)],
+    ['비밀번호', t.password && t.password.includes(':') ? t.password.replace(/남:/, '남자 ').replace(/여:/, '여자 ').replace(' / ', '\n') : t.password], ['청결도', t.rating ? '★'.repeat(t.rating) + '☆'.repeat(5 - t.rating) : ''], ['메모', t.memo],
     ['입력', [t.author, t.updatedAt ? new Date(t.updatedAt).toLocaleDateString('ko-KR') : ''].filter(Boolean).join(' · ')]
   ].filter(r => r[1]);
   openSheet(`
@@ -648,6 +759,18 @@ function openDetail(t){
 }
 
 const GENDERS = ['분리', '공용'];
+/* 비밀번호 저장 형식: 같으면 "1234", 다르면 "남:1234 / 여:5678" */
+function parsePw(v){
+  v = String(v || '');
+  const m = /^\s*(?:남:(.*?))?\s*(?:\/\s*)?(?:여:(.*?))?\s*$/.exec(v);
+  if (m && (v.includes('남:') || v.includes('여:'))) return { m: (m[1] || '').trim(), w: (m[2] || '').trim() };
+  return { m: v, w: v };
+}
+function joinPw(p, split){
+  const a = p.m.trim(), b = p.w.trim();
+  if (!split || a === b) return a || b;
+  return [a && '남:' + a, b && '여:' + b].filter(Boolean).join(' / ');
+}
 const STAR = '<svg width="32" height="32" viewBox="0 0 24 24"><path d="M12 2.6l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.4l-5.8 3.1 1.1-6.5-4.7-4.6 6.5-.9z"/></svg>';
 
 /* ---------------- 시간 휠 ---------------- */
@@ -685,19 +808,21 @@ function openForm(t){
     rating: t.rating || 0, memo: t.memo || '', author: t.author || LS.get('mytoilet.author', ''), createdAt: t.createdAt || '',
     allday: false };
   openSheet(`
-    <div class="sh-title">${isNew ? '화장실 정보 추가' : '화장실 정보 수정'}</div>
+    <div class="sh-head"><div class="sh-title">${isNew ? '화장실 정보 추가' : '화장실 정보 수정'}</div><button type="button" class="close-btn" id="fClose">닫기</button></div>
     <div class="sh-addr"><span>${esc(f.jibun || '주소를 불러오지 못했어요 · 아래에 직접 적어주세요')}</span>${f.road ? `<span>${esc(f.road)}</span>` : ''}</div>
     <div class="f"><label for="fPlace">건물·장소 이름</label><input class="in" id="fPlace" value="${esc(f.place)}" placeholder="예: 스타벅스 합정역점, OO빌딩"></div>
     <div class="f"><label for="fJibun">지번 주소</label><input class="in" id="fJibun" value="${esc(f.jibun)}" placeholder="예: 서울 마포구 서교동 395-1"></div>
     <div class="f"><label for="fFloor">화장실 위치</label><input class="in" id="fFloor" value="${esc(f.floor)}" placeholder="예: 2층 엘리베이터 왼쪽"></div>
     <div class="f"><span class="lb">남녀 구분</span><div class="seg" id="fGender">${GENDERS.map(g => `<button type="button" class="${g === f.gender ? 'on' : ''}" data-v="${g}">${g}</button>`).join('')}</div></div>
     <div class="f"><span class="lb">개방 시간</span>
-      <button type="button" class="in tbtn ${f.hours ? '' : 'ph'}" id="fHours"><span>${esc(f.hours || '시간 선택')}</span>
+      <button type="button" class="in tbtn ${f.hours ? '' : 'ph'}" id="fHours" ${f.storeOnly ? 'disabled aria-disabled="true"' : ''}><span>${esc(f.hours || '시간 선택')}</span>
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#8B95A1" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></button>
       <button type="button" class="check ${f.storeOnly ? 'on' : ''}" id="fStore" aria-pressed="${f.storeOnly}"><i></i>매장 운영시간 내에만 이용 가능</button>
     </div>
     <div class="f"><label for="fPw">비밀번호</label>
-      <div class="pwrow"><input class="in" id="fPw" value="${f.password === '없음' ? '' : esc(f.password)}" placeholder="${f.password === '없음' ? '비밀번호 없음' : '예: 1234*'}" ${f.password === '없음' ? 'disabled' : ''}>
+      <div class="pwrow">
+      <div class="pwtab" id="fPwTab" ${f.gender === '분리' ? '' : 'hidden'}><button type="button" class="on" data-g="m">남자</button><button type="button" data-g="w">여자</button></div>
+      <input class="in" id="fPw" autocomplete="off" ${f.password === '없음' ? 'disabled' : ''}>
       <button type="button" class="none-btn ${f.password === '없음' ? 'on' : ''}" id="fPwNone">없음</button></div>
     </div>
     <div class="f"><span class="lb">청결도</span><div class="stars" id="fRate">${[1,2,3,4,5].map(n => `<button type="button" class="${n <= f.rating ? 'on' : ''}" data-n="${n}" aria-label="별 ${n}개">${STAR}</button>`).join('')}</div></div>
@@ -706,19 +831,35 @@ function openForm(t){
     `${isNew ? '<button class="btn sub" id="fCancel">취소</button>' : '<button class="btn del" id="fDel">삭제</button>'}
      <button class="btn pri" id="fSave">${isNew ? '등록하기' : '저장하기'}</button>`);
 
-  $('#fGender').onclick = e => { const b = e.target.closest('button'); if (!b) return; f.gender = b.dataset.v; [...e.currentTarget.children].forEach(x => x.classList.toggle('on', x === b)); };
-  $('#fHours').onclick = () => openPicker(f.hours, v => { f.hours = v; const b = $('#fHours'); b.classList.remove('ph'); b.querySelector('span').textContent = v; });
-  $('#fStore').onclick = e => { f.storeOnly = !f.storeOnly; e.currentTarget.classList.toggle('on', f.storeOnly); e.currentTarget.setAttribute('aria-pressed', f.storeOnly); };
+  $('#fGender').onclick = e => { const b = e.target.closest('button'); if (!b) return; f.gender = b.dataset.v; [...e.currentTarget.children].forEach(x => x.classList.toggle('on', x === b));
+    $('#fPwTab').hidden = f.gender !== '분리'; if (f.gender !== '분리') pwTab = 'm'; syncPw(); };
+  $('#fHours').onclick = () => !f.storeOnly && openPicker(f.hours, v => { f.hours = v; const b = $('#fHours'); b.classList.remove('ph'); b.querySelector('span').textContent = v; });
+  $('#fStore').onclick = e => { f.storeOnly = !f.storeOnly; e.currentTarget.classList.toggle('on', f.storeOnly); e.currentTarget.setAttribute('aria-pressed', f.storeOnly);
+    $('#fHours').disabled = f.storeOnly; };
+  /* 비밀번호: 남자/여자 따로 */
   let pwNone = f.password === '없음';
+  const pw = parsePw(pwNone ? '' : f.password);
+  let pwTab = 'm';
+  function syncPw(){
+    const i = $('#fPw'), split = f.gender === '분리';
+    i.disabled = pwNone;
+    i.value = pwNone ? '' : pw[pwTab];
+    i.placeholder = pwNone ? '비밀번호 없음' : split ? (pwTab === 'm' ? '남자 화장실 비밀번호' : '여자 화장실 비밀번호') : '예: 1234*';
+    $('#fPwTab').querySelectorAll('button').forEach(b => {
+      b.classList.toggle('on', b.dataset.g === pwTab); b.classList.toggle('has', !!pw[b.dataset.g] && !pwNone); b.disabled = pwNone;
+    });
+  }
+  $('#fPw').oninput = e => { pw[pwTab] = e.target.value; if (f.gender !== '분리') pw.w = pw.m; syncPwDots(); };
+  function syncPwDots(){ $('#fPwTab').querySelectorAll('button').forEach(b => b.classList.toggle('has', !!pw[b.dataset.g])); }
+  $('#fPwTab').onclick = e => { const b = e.target.closest('button'); if (!b || pwNone) return; pwTab = b.dataset.g; syncPw(); $('#fPw').focus(); };
   $('#fPwNone').onclick = e => {
-    pwNone = !pwNone; const i = $('#fPw');
-    e.currentTarget.classList.toggle('on', pwNone);
-    i.disabled = pwNone; i.placeholder = pwNone ? '비밀번호 없음' : '예: 1234*';
-    if (pwNone) i.value = ''; else i.focus();
+    pwNone = !pwNone; e.currentTarget.classList.toggle('on', pwNone); syncPw(); if (!pwNone) $('#fPw').focus();
   };
+  syncPw();
   $('#fRate').onclick = e => { const b = e.target.closest('button'); if (!b) return; const n = +b.dataset.n; f.rating = f.rating === n ? 0 : n;
     [...e.currentTarget.children].forEach(x => x.classList.toggle('on', +x.dataset.n <= f.rating)); };
   if ($('#fCancel')) $('#fCancel').onclick = closeSheet;
+  $('#fClose').onclick = closeSheet;
   if ($('#fDel')){
     let armed = false;
     $('#fDel').onclick = async e => {
@@ -730,7 +871,8 @@ function openForm(t){
   }
   $('#fSave').onclick = async e => {
     f.place = $('#fPlace').value.trim(); f.jibun = $('#fJibun').value.trim(); f.floor = $('#fFloor').value.trim();
-    f.password = pwNone ? '없음' : $('#fPw').value.trim(); f.memo = $('#fMemo').value.trim(); f.author = $('#fAuthor').value.trim();
+    f.password = pwNone ? '없음' : joinPw(pw, f.gender === '분리');
+    if (f.storeOnly) f.hours = ''; f.memo = $('#fMemo').value.trim(); f.author = $('#fAuthor').value.trim();
     if (!f.place && !f.jibun){ toast('건물 이름이나 주소 중 하나는 적어주세요'); $('#fPlace').focus(); return; }
     LS.set('mytoilet.author', f.author);
     const btn = e.currentTarget; btn.disabled = true; btn.textContent = '저장 중…';
@@ -739,7 +881,7 @@ function openForm(t){
   };
 }
 function refresh(){
-  if ($('#mapScr').classList.contains('on')){ drawMap(); if (S.mode === 'add'){ $('#hint').hidden = false; } }
+  if ($('#mapScr').classList.contains('on')){ drawMap(false); }
   if ($('#list').classList.contains('on')) renderList();
 }
 
