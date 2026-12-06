@@ -140,6 +140,11 @@ html[data-skin=beige] #list .item{border-bottom-color:rgba(60,40,10,.07)}
 .item .t{font-size:17px;font-weight:700;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .item .fl{font-size:14px;font-weight:600;color:var(--ink2);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .item .a{font-size:14px;color:var(--ink3);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bic{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:800;font-size:15px}
+.bic.sb{background:#00704A}.bic.mc{background:#DA291C;color:#FFC72C}
+.item.brand .fl{color:var(--ink3);font-weight:500}
+.mk.bsb .b{background:#00704A}.mk.bsb .t{border-top-color:#00704A}
+.mk.bmc .b{background:#DA291C}.mk.bmc .t{border-top-color:#DA291C}
 .item .d{flex:none;min-width:76px;text-align:right;font-size:15px;font-weight:700;color:var(--brand);white-space:nowrap;padding-top:1px}
 .item .d small{display:block;font-size:12px;color:var(--ink3);font-weight:500;text-align:right}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
@@ -250,6 +255,8 @@ html[data-skin=beige] #list .item{border-bottom-color:rgba(60,40,10,.07)}
 .rs .rb{display:flex;gap:6px;padding:0 20px 14px;align-items:center}
 .rs .rb a{width:40px;height:40px;border-radius:50%;background:#EDF3FF;display:grid;place-items:center}
 .rs .rb .pick{margin-left:auto;height:38px;padding:0 14px;border-radius:999px;background:var(--brand);color:#fff;font-size:13px;font-weight:700}
+.onote{margin:18px 0 -8px;font-size:13px;color:var(--ink3)}
+.ballbtns{display:flex;gap:6px}
 .dtchip{height:38px;padding:0 12px;border-radius:10px;background:var(--gray);font-size:13px;font-weight:700;color:var(--ink3);white-space:nowrap;margin-left:6px}
 .dtchip.on{background:var(--brand);color:#fff}
 .dtb{font-style:normal;font-size:11px;font-weight:800;color:#fff;background:#E2504C;border-radius:5px;padding:1px 5px;margin-left:6px;vertical-align:3px}
@@ -564,10 +571,10 @@ const MapA = {
     return { remove: () => m.remove() };
   },
   clear(){ this.marks.forEach(m => m.remove()); this.marks = []; },
-  addMark(t, onClick){
-    const el = document.createElement('div'); el.className = 'mk'; el.dataset.id = t.id;
+  addMark(t, onClick, cls){
+    const el = document.createElement('div'); el.className = 'mk' + (cls ? ' ' + cls : ''); el.dataset.id = t.id;
     el.innerHTML = '<div class="b"></div><div class="t"></div>';
-    el.querySelector('.b').textContent = t.place || t.building || '화장실';
+    el.querySelector('.b').textContent = t.place || t.building || t.name || '화장실';
     el.addEventListener('click', e => { e.stopPropagation(); this.lastOverlayClick = Date.now(); onClick(t); });
     this.marks.push(this._overlay(t.lat, t.lng, el, 2));
   },
@@ -750,7 +757,8 @@ async function loadData(){
 }
 /* ---------------- 옵션(필터): 이 기기에 저장 ---------------- */
 const FIL = Object.assign({ pw: 'any', rating: 0, allday: false, split: false, open: false, park: false }, LS.get('mytoilet.filter', {}));
-const filCount = () => (FIL.pw !== 'any') + (FIL.rating > 0) + FIL.allday + FIL.split + FIL.open + FIL.park;
+FIL.brands = Object.assign({ sb: true, sbdt: true, mc: true, mcdt: true }, FIL.brands || {});
+const filCount = () => (FIL.pw !== 'any') + (FIL.rating > 0) + FIL.allday + FIL.split + FIL.open + FIL.park + Object.values(FIL.brands).filter(v => !v).length;
 function passes(t){
   const pw = parseSplit(t.password), vals = [pw.m, pw.w].filter(Boolean);
   if (FIL.pw === 'none' && !vals.some(v => v === '없음')) return false;
@@ -770,6 +778,10 @@ function openOptions(){
   const chk = (k, l) => `<button type="button" class="check ${FIL[k] ? 'on' : ''}" data-c="${k}"><i></i>${l}</button>`;
   openSheet(`
     <div class="sh-head"><div class="sh-title">옵션</div><button type="button" class="close-btn" id="oClose">닫기</button></div>
+    <div class="f"><div class="ffh"><span class="lb">화장실 제공 매장 (항상 표시)</span>
+      <span class="ballbtns"><button type="button" class="diff" id="bAll">전체 선택</button><button type="button" class="diff" id="bNone">전체 해제</button></span></div>
+      <div class="setg" id="bSel">${BRAND_OPTS.map(([k, l]) => `<button type="button" data-b="${k}" class="${FIL.brands[k] ? 'on' : ''}">${l}</button>`).join('')}</div></div>
+    <p class="onote">아래 조건은 팀이 등록한 화장실에 적용돼요.</p>
     <div class="f"><span class="lb">비밀번호</span>${seg('pw', [['any', '상관없음'], ['none', '없는 곳'], ['has', '있는 곳']])}</div>
     <div class="f"><span class="lb">청결도</span>${seg('rating', [[0, '전체'], [3, '★3 이상'], [4, '★4 이상'], [5, '★5']])}</div>
     <div class="f"><span class="lb">그 외</span>
@@ -782,14 +794,57 @@ function openOptions(){
     g.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); save();
   });
   document.querySelectorAll('#shBody [data-c]').forEach(b => b.onclick = () => { FIL[b.dataset.c] = !FIL[b.dataset.c]; b.classList.toggle('on', FIL[b.dataset.c]); save(); });
-  $('#oReset').onclick = () => { Object.assign(FIL, { pw: 'any', rating: 0, allday: false, split: false, open: false, park: false }); save(); openOptions(); };
+  $('#bSel').onclick = e => { const b = e.target.closest('button'); if (!b) return; FIL.brands[b.dataset.b] = !FIL.brands[b.dataset.b]; b.classList.toggle('on', FIL.brands[b.dataset.b]); save(); };
+  const setAll = v => { BRAND_OPTS.forEach(([k]) => FIL.brands[k] = v); document.querySelectorAll('#bSel button').forEach(b => b.classList.toggle('on', v)); save(); };
+  $('#bAll').onclick = () => setAll(true); $('#bNone').onclick = () => setAll(false);
+  $('#oReset').onclick = () => { Object.assign(FIL, { pw: 'any', rating: 0, allday: false, split: false, open: false, park: false, brands: { sb: true, sbdt: true, mc: true, mcdt: true } }); save(); openOptions(); };
   $('#oClose').onclick = closeSheet; $('#oDone').onclick = closeSheet;
 }
 $('#optBtn').addEventListener('click', openOptions);
 syncOptBtn();
+/* ---------------- 스타벅스·맥도날드: 화장실 제공 매장 자동 표시 ---------------- */
+const BRANDS = [['sb', '스타벅스'], ['mc', '맥도날드']];
+const BRAND_OPTS = [['sb', '스타벅스'], ['sbdt', '스타벅스 DT'], ['mc', '맥도날드'], ['mcdt', '맥도날드 DT']];
+let brandCache = { key: '', items: [], loading: false };
+function brandKey(b){ return b.brand + (b.dt ? 'dt' : ''); }
+async function ensureBrands(o){
+  if (MapA.kind !== 'kakao') return;
+  const key = o.lat.toFixed(2) + ',' + o.lng.toFixed(2);   // 약 1km 단위로 다시 검색
+  if (brandCache.key === key || brandCache.loading) return;
+  brandCache.loading = true;
+  try {
+    await MapA.load();
+    const out = [];
+    for (const [code, name] of BRANDS){
+      const a = await MapA.search(name, o);
+      a.filter(r => normName(r.name).startsWith(normName(name)))
+       .forEach(r => out.push({ ...r, id: 'brand-' + r.id, brand: code, brandName: name, dt: isDT(r.name), virtual: true }));
+    }
+    brandCache = { key, items: out, loading: false };
+    if ($('#list').classList.contains('on')) renderList();
+    if ($('#mapScr').classList.contains('on') && S.mode === 'find') drawMap(false);
+  } catch (e) { brandCache.loading = false; }
+}
+function brandItems(){
+  return brandCache.items.filter(b => FIL.brands[brandKey(b)] !== false)
+    // 이미 우리가 등록한 매장(40m 안, 같은 브랜드)은 중복으로 띄우지 않음
+    .filter(b => !Store.cache.some(t => distM(t, b) < 40 && normName(t.place || t.building).includes(normName(b.brandName))));
+}
+function openBrand(b){
+  const o = S.origin || S.me, d = o ? distM(o, b) : null, nm = encodeURIComponent(b.name);
+  openSheet(`
+    ${d != null ? `<span class="dist">${S.isMe ? '내 위치에서 ' : ''}${fmtD(d)} · ${travel(d)}</span>` : ''}
+    <div class="sh-title">${esc(b.name)}${b.dt ? '<em class="dtb">DT</em>' : ''}</div>
+    <div class="chips"><span class="chip p">화장실 제공 매장</span><span class="chip">아직 정보 미등록</span></div>
+    <dl class="kv">${[['도로명', b.road], ['지번 주소', b.jibun], ['전화', b.phone]].filter(r => r[1]).map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl>
+    ${b.url ? `<a class="plink" href="${esc(b.url)}" target="_blank" rel="noopener">카카오맵에서 매장 정보(영업시간·주차) 보기 ↗</a>` : ''}`,
+    `<button class="btn sub" id="bAdd">화장실 정보 추가</button>
+     <a class="btn pri" href="https://map.kakao.com/link/to/${nm},${b.lat},${b.lng}" target="_blank" rel="noopener" style="text-decoration:none">길찾기</a>`);
+  $('#bAdd').onclick = () => openForm({ lat: b.lat, lng: b.lng, jibun: b.jibun, road: b.road, building: b.name, place: b.name, url: b.url, storeOnly: true });
+}
 function sorted(){
   const o = S.origin || C.DEFAULT_CENTER;
-  return Store.cache.filter(passes).map(t => ({ ...t, _d: distM(o, t) })).sort((a, b) => a._d - b._d);
+  return Store.cache.filter(passes).concat(brandItems()).map(t => ({ ...t, _d: distM(o, t) })).sort((a, b) => a._d - b._d);
 }
 function renderListLoading(){
   $('#listBody').innerHTML = Array.from({ length: 5 }, () =>
@@ -817,10 +872,11 @@ function chipsOf(t){
 }
 const toiletIc = '<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" style="color:var(--brand)"><circle cx="7" cy="4.5" r="2"/><circle cx="17" cy="4.5" r="2"/><path d="M5 8h4l1 7H8.5v6h-3v-6H4l1-7Zm10 0h4l2 8h-2.5v5h-3v-5H13l2-8Z"/></svg>';
 function renderList(){
+  ensureBrands(S.origin || C.DEFAULT_CENTER);
   const a = sorted().slice(0, 100);
   if (!a.length && Store.cache.length && filCount()){
     $('#listBody').innerHTML = '<div class="empty"><b>옵션에 맞는 화장실이 없어요</b>옵션을 바꾸거나 초기화해 보세요.<br><button class="btn sub" id="emptyOpt">옵션 초기화</button></div>';
-    $('#emptyOpt').onclick = () => { Object.assign(FIL, { pw: 'any', rating: 0, allday: false, split: false, open: false, park: false }); LS.set('mytoilet.filter', FIL); syncOptBtn(); renderList(); };
+    $('#emptyOpt').onclick = () => { Object.assign(FIL, { pw: 'any', rating: 0, allday: false, split: false, open: false, park: false, brands: { sb: true, sbdt: true, mc: true, mcdt: true } }); LS.set('mytoilet.filter', FIL); syncOptBtn(); renderList(); };
     return;
   }
   const banner = Store.remote ? '' : '<div class="banner">지금은 이 브라우저에만 저장돼요. 팀이 함께 쓰려면 설정에 구글 시트 주소를 넣어주세요.</div>';
@@ -829,7 +885,17 @@ function renderList(){
     $('#emptyAdd').onclick = () => $('#goAdd').click();
     return;
   }
-  $('#listBody').innerHTML = banner + a.map(t => `
+  const bIc = b => `<span class="bic ${b.brand}">${b.brand === 'sb' ? 'S' : 'M'}</span>`;
+  $('#listBody').innerHTML = banner + a.map(t => t.virtual ? `
+    <button class="item brand" data-bid="${esc(t.id)}">
+      <div class="ic">${bIc(t)}</div>
+      <div class="tx">
+        <div class="t">${esc(t.name)}${t.dt ? '<em class="dtb">DT</em>' : ''}</div>
+        <div class="fl">화장실 제공 매장 · 정보 미등록</div>
+        <div class="a">${esc(t.road || t.jibun || '')}</div>
+      </div>
+      <div class="d">${fmtD(t._d)}<small>${walk(t._d)}</small><small>${car(t._d)}</small></div>
+    </button>` : `
     <button class="item" data-id="${esc(t.id)}">
       <div class="ic">${toiletIc}</div>
       <div class="tx">
@@ -840,7 +906,8 @@ function renderList(){
       </div>
       <div class="d">${fmtD(t._d)}<small>${walk(t._d)}</small><small>${car(t._d)}</small></div>
     </button>`).join('');
-  $('#listBody').querySelectorAll('.item').forEach(b => b.onclick = () => openDetail(Store.cache.find(t => t.id === b.dataset.id)));
+  $('#listBody').querySelectorAll('.item[data-id]').forEach(b => b.onclick = () => openDetail(Store.cache.find(t => t.id === b.dataset.id)));
+  $('#listBody').querySelectorAll('.item[data-bid]').forEach(b => b.onclick = () => openBrand(brandCache.items.find(x => x.id === b.dataset.bid)));
 }
 $('#reLocate').addEventListener('click', async () => { await useMyLocation(); renderList(); });
 $('#toMap').addEventListener('click', () => { S.mode = 'find'; show('mapScr'); });
@@ -1004,6 +1071,7 @@ function hidePlace(keepHint){
 function drawMap(recenter = true){
   MapA.clear(); MapA.clearPin();
   Store.cache.filter(t => S.mode === 'add' || passes(t)).forEach(t => MapA.addMark(t, t2 => { MapA.select(t2.id); S.mode === 'add' ? openForm(t2) : openDetail(t2); }));
+  if (S.mode === 'find') brandItems().forEach(b => MapA.addMark(b, x => openBrand(x), 'b' + b.brand));
   if (S.me) MapA.setMe(S.me);
   const hint = $('#hint');
   if (S.mode === 'add'){
@@ -1210,7 +1278,6 @@ function openForm(t){
         <button type="button" class="t24" id="f24">24시간</button>
       </div>
       <button type="button" class="check" id="fStore"><i></i>매장 운영시간 내에만 이용 가능</button>
-      <div class="shint" id="sHint" hidden></div>
     </div>
     <div class="f"><span class="lb">주차</span>
       <button type="button" class="check ${f.parking ? 'on' : ''}" id="fPark" aria-pressed="${f.parking}"><i></i>주차 가능</button></div>
@@ -1225,17 +1292,13 @@ function openForm(t){
   function syncHours(){
     const b = $('#fHours'), sp = b.querySelector('span');
     $('#f24').classList.toggle('on', is24()); $('#fStore').classList.toggle('on', f.storeOnly);
-    b.disabled = is24();
-    $('#hLbl').textContent = f.storeOnly ? '매장 운영시간' : '개방 시간';
-    sp.textContent = is24() ? '24시간 개방' : f.hours || (f.storeOnly ? '매장 운영시간 선택 (예: 08:00~22:00)' : '시간 선택');
-    b.classList.toggle('ph', !f.hours);
-    const h = $('#sHint'); h.hidden = !f.storeOnly;
-    if (f.storeOnly) h.innerHTML = '매장 영업시간을 골라주세요.' + (f.url ? ` <a href="${esc(f.url)}" target="_blank" rel="noopener">카카오맵에서 영업시간 확인 ↗</a>` : '');
+    b.disabled = is24() || f.storeOnly;
+    sp.textContent = is24() ? '24시간 개방' : f.storeOnly ? '매장 운영시간 내 이용' : f.hours || '시간 선택';
+    b.classList.toggle('ph', !f.hours && !f.storeOnly);
   }
-  $('#fHours').onclick = () => !is24() && ($('#pkTitle').textContent = f.storeOnly ? '매장 운영시간' : '개방 시간',
-    openPicker(f.hours, v => { f.hours = v; syncHours(); }));
+  $('#fHours').onclick = () => !is24() && !f.storeOnly && openPicker(f.hours, v => { f.hours = v; syncHours(); });
   $('#f24').onclick = () => { if (is24()) f.hours = ''; else { f.hours = '24시간'; f.storeOnly = false; } syncHours(); };
-  $('#fStore').onclick = () => { f.storeOnly = !f.storeOnly; if (f.storeOnly && is24()) f.hours = ''; syncHours(); };
+  $('#fStore').onclick = () => { f.storeOnly = !f.storeOnly; if (f.storeOnly) f.hours = ''; syncHours(); };
   syncHours();
   $('#fPark').onclick = e => { f.parking = !f.parking; e.currentTarget.classList.toggle('on', f.parking); e.currentTarget.setAttribute('aria-pressed', f.parking); };
 
@@ -1280,6 +1343,7 @@ function openForm(t){
     const pv = g => V.etc[g].paper ? '있음' : '없음';
     f.paper = joinPw({ m: pv('m'), w: pv('w') }, sp('etc'));
     f.memo = joinPw({ m: V.etc.m.memo.trim(), w: V.etc.w.memo.trim() }, sp('etc'));
+    if (f.storeOnly) f.hours = '';
     f.parking = f.parking === true || f.parking === '가능' ? '가능' : '';
     const who = $('#fAuthor').value.trim();
     if (!f.place && !f.jibun){ toast('건물 이름이나 주소 중 하나는 적어주세요'); $('#fPlace').focus(); return; }
