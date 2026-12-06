@@ -347,6 +347,8 @@ textarea.in{height:88px;padding:12px 14px;resize:vertical}
 .gcard p b{display:block;font-size:12px;font-weight:600;color:var(--ink3);margin-top:6px}
 .gcard p b:first-child{margin-top:0}
 .gcard p span{display:block;font-size:16px;font-weight:700;color:var(--ink);word-break:keep-all}
+.gcard p span.st{color:#FFB800;letter-spacing:1px;font-size:15px}
+.gcard p span.mm{font-size:14px;font-weight:500;white-space:pre-wrap}
 .setg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
 .setg button{min-height:52px;border-radius:12px;background:var(--gray);font-size:15px;font-weight:600;color:var(--ink2);padding:8px 10px;white-space:nowrap;display:flex;align-items:center;justify-content:center;gap:8px}
 .setg button.on{background:var(--brand-l);color:var(--brand);box-shadow:inset 0 0 0 1.5px var(--brand)}
@@ -452,7 +454,7 @@ async function post(body){
 }
 const bool = v => v === true || v === 'TRUE' || v === 'true' || v === 1;
 function norm(r){
-  return { ...r, lat: +r.lat, lng: +r.lng, rating: +r.rating || 0,
+  return { ...r, lat: +r.lat, lng: +r.lng, rating: r.rating == null ? '' : String(r.rating),
     accessible: bool(r.accessible), diaper: bool(r.diaper), bidet: bool(r.bidet), allday: bool(r.allday), storeOnly: bool(r.storeOnly),
     password: r.password == null ? '' : String(r.password) };
 }
@@ -711,7 +713,10 @@ function chipsOf(t){
     else if (t.gender === '분리' && p.m !== p.w) c.push(['', (p.m && p.m !== '없음' ? '남' : '') + (p.w && p.w !== '없음' ? (p.m && p.m !== '없음' ? '·여' : '여') : '') + ' 비밀번호']);
     else c.push(['', '비밀번호 있음']);
   }
-  if (t.rating) c.push(['', '청결 ' + t.rating + '/5']);
+  if (t.rating && t.rating !== '0'){
+    const r = parseSplit(t.rating);
+    c.push(['', r.m === r.w ? '청결 ' + r.m + '/5' : '청결 ' + [r.m && '남' + r.m, r.w && '여' + r.w].filter(Boolean).join('·')]);
+  }
   return c.map(([k, v]) => `<span class="chip ${k}">${esc(v)}</span>`).join('');
 }
 const toiletIc = '<svg width="22" height="22" viewBox="0 0 24 24" fill="#713CED"><circle cx="7" cy="4.5" r="2"/><circle cx="17" cy="4.5" r="2"/><path d="M5 8h4l1 7H8.5v6h-3v-6H4l1-7Zm10 0h4l2 8h-2.5v5h-3v-5H13l2-8Z"/></svg>';
@@ -941,13 +946,17 @@ function openDetail(t){
   const d = o ? distM(o, t) : null;
   const kakaoLink = `https://map.kakao.com/link/to/${encodeURIComponent(t.place || t.building || '화장실')},${t.lat},${t.lng}`;
   const fl = parseSplit(t.floor), pw2 = parseSplit(t.password);
-  const sep = t.gender === '분리' && (fl.m !== fl.w || pw2.m !== pw2.w);
+  const rt = parseSplit(t.rating), mm = parseSplit(t.memo);
+  const stars = n => +n ? '★'.repeat(+n) + '☆'.repeat(5 - +n) : '';
+  const sep = t.gender === '분리' && (fl.m !== fl.w || pw2.m !== pw2.w || rt.m !== rt.w || mm.m !== mm.w);
   const gcard = (k, cls, label) => `<div class="gcard ${cls}"><h4><i></i>${label}</h4><p>
       <b>위치</b><span>${esc(fl[k] || '-')}</span>
-      <b>비밀번호</b><span>${esc(pw2[k] || '-')}</span></p></div>`;
+      <b>비밀번호</b><span>${esc(pw2[k] || '-')}</span>
+      <b>청결도</b><span class="st">${stars(rt[k]) || '-'}</span>
+      ${mm[k] ? `<b>메모</b><span class="mm">${esc(mm[k])}</span>` : ''}</p></div>`;
   const rows = [
     ['지번 주소', t.jibun], ['도로명', t.road], ['위치', sep ? '' : fl.m], ['개방 시간', t.storeOnly ? '매장 운영시간 내에만 이용 가능' : (t.allday ? '24시간' : t.hours)],
-    ['비밀번호', sep ? '' : pw2.m], ['청결도', t.rating ? '★'.repeat(t.rating) + '☆'.repeat(5 - t.rating) : ''], ['메모', t.memo],
+    ['비밀번호', sep ? '' : pw2.m], ['청결도', sep ? '' : stars(rt.m)], ['메모', sep ? '' : mm.m],
     ['입력 기록', authorLines(t).join('\n')]
   ].filter(r => r[1]);
   openSheet(`
@@ -1016,7 +1025,7 @@ function openForm(t){
   const isNew = !t.id;
   const f = { id: t.id || uid(), lat: t.lat, lng: t.lng, jibun: t.jibun || '', road: t.road || '', building: t.building || '',
     place: t.place || t.building || '', floor: t.floor || '', gender: t.gender || '분리', hours: t.hours || (t.allday ? '24시간' : ''), storeOnly: !!t.storeOnly, password: t.password || '',
-    rating: t.rating || 0, memo: t.memo || '', author: t.author || '', createdAt: t.createdAt || '',
+    rating: t.rating == null ? '' : String(t.rating), memo: t.memo || '', author: t.author || '', createdAt: t.createdAt || '',
     allday: false };
   openSheet(`
     <div class="sh-head"><div class="sh-title">${isNew ? '화장실 정보 추가' : '화장실 정보 수정'}</div><button type="button" class="close-btn" id="fClose">닫기</button></div>
@@ -1029,14 +1038,14 @@ function openForm(t){
       <label class="lb" for="fFloor">화장실 위치</label><input class="in" id="fFloor" autocomplete="off">
       <label class="lb" for="fPw">비밀번호</label>
       <div class="pwrow"><input class="in" id="fPw" autocomplete="off"><button type="button" class="none-btn" id="fPwNone">없음</button></div>
+      <span class="lb">청결도</span><div class="stars" id="fRate">${[1,2,3,4,5].map(n => `<button type="button" data-n="${n}" aria-label="별 ${n}개">${STAR}</button>`).join('')}</div>
+      <label class="lb" for="fMemo">메모</label><textarea class="in" id="fMemo" placeholder="휴지 있음, 손님만 이용 가능 등"></textarea>
     </div>
     <div class="f"><span class="lb">개방 시간</span>
       <button type="button" class="in tbtn ${f.hours ? '' : 'ph'}" id="fHours" ${f.storeOnly ? 'disabled aria-disabled="true"' : ''}><span>${esc(f.hours || '시간 선택')}</span>
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#8B95A1" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></button>
       <button type="button" class="check ${f.storeOnly ? 'on' : ''}" id="fStore" aria-pressed="${f.storeOnly}"><i></i>매장 운영시간 내에만 이용 가능</button>
     </div>
-    <div class="f"><span class="lb">청결도</span><div class="stars" id="fRate">${[1,2,3,4,5].map(n => `<button type="button" class="${n <= f.rating ? 'on' : ''}" data-n="${n}" aria-label="별 ${n}개">${STAR}</button>`).join('')}</div></div>
-    <div class="f"><label for="fMemo">메모</label><textarea class="in" id="fMemo" placeholder="휴지 있음, 손님만 이용 가능 등">${esc(f.memo)}</textarea></div>
     <div class="f"><label for="fAuthor">${isNew ? '입력한 사람' : '이번에 수정한 사람'}</label>
       ${!isNew && f.author ? `<div class="hist">${authorLines(f).map(l => `<span>${esc(l)}</span>`).join('')}</div>` : ''}
       <input class="in" id="fAuthor" value="" placeholder="이름 또는 닉네임"></div>`,
@@ -1049,9 +1058,10 @@ function openForm(t){
   $('#fStore').onclick = e => { f.storeOnly = !f.storeOnly; e.currentTarget.classList.toggle('on', f.storeOnly); e.currentTarget.setAttribute('aria-pressed', f.storeOnly);
     $('#fHours').disabled = f.storeOnly; };
   /* 남자/여자 화장실: 위치·비밀번호 따로 */
-  const F = parseSplit(f.floor), P = parseSplit(f.password);
-  const G = { m: { floor: F.m, pw: P.m === '없음' ? '' : P.m, none: P.m === '없음' },
-              w: { floor: F.w, pw: P.w === '없음' ? '' : P.w, none: P.w === '없음' } };
+  const F = parseSplit(f.floor), P = parseSplit(f.password), R = parseSplit(f.rating), M = parseSplit(f.memo);
+  const G = { m: { floor: F.m, pw: P.m === '없음' ? '' : P.m, none: P.m === '없음', rating: +R.m || 0, memo: M.m },
+              w: { floor: F.w, pw: P.w === '없음' ? '' : P.w, none: P.w === '없음', rating: +R.w || 0, memo: M.w } };
+  const filled = x => !!(x.floor || x.pw || x.none || x.rating || x.memo);
   let gt = 'm';
   const split = () => f.gender === '분리';
   function syncG(){
@@ -1060,18 +1070,20 @@ function openForm(t){
     const i = $('#fPw'); i.disabled = g.none; i.value = g.none ? '' : g.pw;
     i.placeholder = g.none ? '비밀번호 없음' : who + '비밀번호 (예: 1234*)';
     $('#fPwNone').classList.toggle('on', g.none);
-    $('#gTab').querySelectorAll('button').forEach(b => { const x = G[b.dataset.g];
-      b.classList.toggle('on', b.dataset.g === gt); b.classList.toggle('has', !!(x.floor || x.pw || x.none)); });
+    $('#fRate').querySelectorAll('button').forEach(b => b.classList.toggle('on', +b.dataset.n <= g.rating));
+    $('#fMemo').value = g.memo; $('#fMemo').placeholder = (split() ? (gt === 'm' ? '남자 화장실 ' : '여자 화장실 ') : '') + '메모 (휴지 있음, 손님만 이용 가능 등)';
+    $('#gTab').querySelectorAll('button').forEach(b => { b.classList.toggle('on', b.dataset.g === gt); b.classList.toggle('has', filled(G[b.dataset.g])); });
   }
   const mirror = () => { if (!split()) G.w = { ...G.m }; };
   $('#fFloor').oninput = e => { G[gt].floor = e.target.value; mirror(); syncDots(); };
   $('#fPw').oninput = e => { G[gt].pw = e.target.value; mirror(); syncDots(); };
-  const syncDots = () => $('#gTab').querySelectorAll('button').forEach(b => { const x = G[b.dataset.g]; b.classList.toggle('has', !!(x.floor || x.pw || x.none)); });
+  const syncDots = () => $('#gTab').querySelectorAll('button').forEach(b => b.classList.toggle('has', filled(G[b.dataset.g])));
+  $('#fMemo').oninput = e => { G[gt].memo = e.target.value; mirror(); syncDots(); };
+  $('#fRate').onclick = e => { const b = e.target.closest('button'); if (!b) return; const n = +b.dataset.n;
+    G[gt].rating = G[gt].rating === n ? 0 : n; mirror(); syncG(); };
   $('#gTab').onclick = e => { const b = e.target.closest('button'); if (!b) return; gt = b.dataset.g; syncG(); };
   $('#fPwNone').onclick = () => { G[gt].none = !G[gt].none; if (G[gt].none) G[gt].pw = ''; mirror(); syncG(); if (!G[gt].none) $('#fPw').focus(); };
   syncG();
-  $('#fRate').onclick = e => { const b = e.target.closest('button'); if (!b) return; const n = +b.dataset.n; f.rating = f.rating === n ? 0 : n;
-    [...e.currentTarget.children].forEach(x => x.classList.toggle('on', +x.dataset.n <= f.rating)); };
   if ($('#fCancel')) $('#fCancel').onclick = closeSheet;
   $('#fClose').onclick = closeSheet;
   if ($('#fDel')){
@@ -1088,7 +1100,9 @@ function openForm(t){
     mirror();
     f.floor = joinPw({ m: G.m.floor, w: G.w.floor }, split());
     f.password = joinPw({ m: G.m.none ? '없음' : G.m.pw, w: G.w.none ? '없음' : G.w.pw }, split());
-    if (f.storeOnly) f.hours = ''; f.memo = $('#fMemo').value.trim(); const who = $('#fAuthor').value.trim();
+    f.rating = joinPw({ m: G.m.rating ? String(G.m.rating) : '', w: G.w.rating ? String(G.w.rating) : '' }, split());
+    f.memo = joinPw({ m: G.m.memo.trim(), w: G.w.memo.trim() }, split());
+    if (f.storeOnly) f.hours = ''; const who = $('#fAuthor').value.trim();
     if (!f.place && !f.jibun){ toast('건물 이름이나 주소 중 하나는 적어주세요'); $('#fPlace').focus(); return; }
     if (!who){ toast((isNew ? '입력한' : '수정한') + ' 사람 이름을 적어주세요'); $('#fAuthor').focus(); return; }
     // 입력 기록은 덮어쓰지 않고 매번 한 줄씩 추가
