@@ -186,12 +186,33 @@ svg{display:block}
 .pw-acts a{height:44px;border-radius:12px;background:var(--gray);display:flex;align-items:center;justify-content:center;gap:5px;font-size:14px;font-weight:700;color:var(--ink);text-decoration:none}
 .pw-acts a.to{background:#E8F0FF;color:#1E6BFF}
 .pw .btn{width:100%;margin-top:8px;height:50px}
-.pw-more{margin-top:10px;border-top:1px solid var(--gray);padding-top:8px}
-.pw-more summary{font-size:13px;font-weight:600;color:var(--ink3);cursor:pointer;padding:4px 0;list-style:none}
-.pw-more summary::-webkit-details-marker{display:none}
-.pw-more ul{list-style:none;margin:4px 0 0;padding:0;max-height:150px;overflow:auto}
-.pw-more li button{width:100%;text-align:left;padding:8px 2px;display:flex;gap:8px;font-size:14px;border-bottom:1px solid var(--gray)}
-.pw-more li span{color:var(--ink3);margin-left:auto;white-space:nowrap}
+.pw-back{display:flex;align-items:center;gap:4px;margin-top:10px;font-size:14px;font-weight:600;color:var(--ink2);height:40px}
+.dot{transform:translate(-50%,-50%);width:26px;height:26px;border-radius:50%;background:#1E6BFF;color:#fff;font-size:12px;font-weight:800;display:grid;place-items:center;
+  border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.3);cursor:pointer}
+.dot.sel{background:var(--ink);transform:translate(-50%,-50%) scale(1.15)}
+.rs{position:absolute;left:0;right:0;bottom:0;height:min(58vh,600px);z-index:40;background:#fff;border-radius:22px 22px 0 0;box-shadow:0 -6px 28px rgba(25,31,40,.16);
+  display:flex;flex-direction:column;animation:rsUp .22s ease-out;margin:0 auto;max-width:720px}
+.rs[hidden]{display:none}
+@keyframes rsUp{from{transform:translateY(24px);opacity:0}}
+.rs-h{display:flex;align-items:center;gap:8px;padding:4px 12px 10px 20px;border-bottom:1px solid var(--gray)}
+.rs-h b{font-size:16px;font-weight:700;margin-right:auto}
+.rs-h b span{color:var(--brand)}
+.sortseg{display:flex;background:var(--gray);border-radius:10px;padding:3px}
+.sortseg button{height:32px;padding:0 10px;border-radius:8px;font-size:13px;font-weight:600;color:var(--ink3)}
+.sortseg button.on{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.rs ul{list-style:none;margin:0;padding:0 0 calc(12px + var(--safe-b));overflow-y:auto;flex:1}
+.rs li{border-bottom:1px solid var(--gray)}
+.rs .ri{display:block;width:100%;text-align:left;padding:16px 20px 8px}
+.rs .ri:hover{background:var(--gray2)}
+.rs .rn{font-size:17px;font-weight:700;line-height:1.35}
+.rs .rn i{font-style:normal;display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:#1E6BFF;color:#fff;font-size:11px;font-weight:800;margin-right:6px;vertical-align:2px}
+.rs .rn small{font-size:13px;font-weight:500;color:var(--ink3);margin-left:6px}
+.rs .ra{font-size:14px;color:var(--ink3);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rs .ra b{color:var(--ink2);font-weight:600}
+.rs .rb{display:flex;gap:6px;padding:0 20px 14px;align-items:center}
+.rs .rb a{width:40px;height:40px;border-radius:50%;background:#EDF3FF;display:grid;place-items:center}
+.rs .rb .pick{margin-left:auto;height:38px;padding:0 14px;border-radius:999px;background:var(--brand);color:#fff;font-size:13px;font-weight:700}
+.rs .rmore{width:100%;padding:16px;font-size:14px;font-weight:600;color:var(--ink3)}
 .attrib{position:absolute;left:8px;bottom:calc(4px + var(--safe-b));font-size:10px;color:#666;z-index:25;background:rgba(255,255,255,.75);padding:1px 5px;border-radius:4px}
 .attrib a{color:inherit}
 #mapScr .fab{z-index:30}
@@ -208,6 +229,7 @@ svg{display:block}
   <div class="hint" id="hint" hidden></div>
   <button class="mybtn" id="myBtn"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#191F28" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>내 위치로</button>
   <div class="pw" id="pw" hidden></div>
+  <section class="rs" id="rs" hidden aria-label="검색 결과"></section>
   <button class="fab" id="toList">
     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>
     리스트로 보기
@@ -424,11 +446,11 @@ const MapA = {
     if (this.kind === 'kakao'){ this.map.setCenter(new kakao.maps.LatLng(lat, lng)); if (zoomIn) this.map.setLevel(3); }
     else this.map.setView([lat, lng], zoomIn ? 17 : this.map.getZoom());
   },
-  fit(points){
+  fit(points, padB = 120){
     if (!points.length) return;
     if (points.length === 1) return this.center(points[0].lat, points[0].lng, true);
-    if (this.kind === 'kakao'){ const b = new kakao.maps.LatLngBounds(); points.forEach(p => b.extend(new kakao.maps.LatLng(p.lat, p.lng))); this.map.setBounds(b, 90, 40, 120, 40); }
-    else this.map.fitBounds(points.map(p => [p.lat, p.lng]), { padding: [60, 60] });
+    if (this.kind === 'kakao'){ const b = new kakao.maps.LatLngBounds(); points.forEach(p => b.extend(new kakao.maps.LatLng(p.lat, p.lng))); this.map.setBounds(b, 140, 40, padB, 40); }
+    else this.map.fitBounds(points.map(p => [p.lat, p.lng]), { paddingTopLeft: [40, 140], paddingBottomRight: [40, padB] });
   },
   _overlay(lat, lng, el, z){
     el.addEventListener('mousedown', e => e.stopPropagation());
@@ -486,33 +508,51 @@ const MapA = {
       }).catch(() => ({}));
   },
 
-  /* 검색 → 결과 목록 (가까운 순). 지역명은 주소검색, 상호명은 키워드검색 */
+  /* 검색 → 결과 목록. 상호명은 키워드검색(내 주변 20km 우선, 최대 45개), 지역명은 주소검색 */
   search(q, near){
     const regionish = /(특별시|광역시|시|도|구|군|동|읍|면|리|가|로|길)$/.test(q.replace(/\s+/g, '')) || /\d+(-\d+)?$/.test(q);
     if (this.kind === 'kakao'){
       const OK = kakao.maps.services.Status.OK;
-      const fromPlace = p => ({ lat: +p.y, lng: +p.x, name: p.place_name, cat: (p.category_name || '').split(' > ').pop(),
+      const fromPlace = p => ({ id: p.id, lat: +p.y, lng: +p.x, name: p.place_name, cat: (p.category_name || '').split(' > ').pop(),
         road: p.road_address_name || '', jibun: p.address_name || '', phone: p.phone || '', url: p.place_url || '', kind: 'place' });
-      const fromAddr = a => ({ lat: +a.y, lng: +a.x, name: (a.road_address && a.road_address.building_name) || a.address_name, cat: '주소',
+      const fromAddr = a => ({ id: 'a' + a.x + a.y, lat: +a.y, lng: +a.x, name: (a.road_address && a.road_address.building_name) || a.address_name, cat: '주소',
         road: a.road_address ? a.road_address.address_name : '', jibun: a.address ? a.address.address_name : a.address_name, phone: '', url: '', kind: 'addr' });
-      const kw = () => new Promise(r => {
-        const opt = { size: 15 };
-        if (near){ opt.location = new kakao.maps.LatLng(near.lat, near.lng); opt.sort = kakao.maps.services.SortBy.DISTANCE; }
-        this.places.keywordSearch(q, (d, s) => r(s === OK ? d.map(fromPlace) : []), opt);
+      const kw = radius => new Promise(r => {
+        const acc = [], opt = { size: 15, sort: kakao.maps.services.SortBy.ACCURACY };
+        if (near){ opt.location = new kakao.maps.LatLng(near.lat, near.lng); if (radius) opt.radius = radius; }
+        this.places.keywordSearch(q, (d, s, pg) => {
+          if (s === OK){ acc.push(...d.map(fromPlace)); if (pg && pg.hasNextPage && pg.current < 3) return pg.nextPage(); }
+          r(acc);
+        }, opt);
       });
+      const kwSmart = async () => {
+        let a = near ? await kw(20000) : [];
+        if (a.length < 3){ const far = await kw(0); const ids = new Set(a.map(x => x.id)); a = a.concat(far.filter(x => !ids.has(x.id))); }
+        return a;
+      };
       const ad = () => new Promise(r => this.geo.addressSearch(q, (d, s) => r(s === OK ? d.map(fromAddr) : [])));
       return (async () => {
-        let a = regionish ? await ad() : await kw();
-        if (!a.length) a = regionish ? await kw() : await ad();
+        let a = regionish ? await ad() : await kwSmart();
+        if (!a.length) a = regionish ? await kwSmart() : await ad();
         return a;
       })();
     }
-    return fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&countrycodes=kr&accept-language=ko&limit=10&q=' + encodeURIComponent(q))
-      .then(r => r.json()).then(a => a.map(x => ({ lat: +x.lat, lng: +x.lon, name: x.name || x.display_name.split(', ')[0], cat: '',
+    return fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&countrycodes=kr&accept-language=ko&limit=20&q=' + encodeURIComponent(q))
+      .then(r => r.json()).then(a => a.map((x, i) => ({ id: 'n' + i, lat: +x.lat, lng: +x.lon, name: x.name || x.display_name.split(', ')[0], cat: '',
         road: '', jibun: x.display_name.split(', ').reverse().filter(v => !/^\d{5}$/.test(v) && v !== '대한민국').join(' '), phone: '', url: '', kind: 'place' })))
-      .then(a => near ? a.sort((p, q2) => distM(near, p) - distM(near, q2)) : a)
       .catch(() => []);
   },
+  dots: [],
+  setDots(items, onClick){
+    this.clearDots();
+    items.slice(0, 30).forEach((r, i) => {
+      const el = document.createElement('div'); el.className = 'dot'; el.textContent = i + 1; el.dataset.id = r.id;
+      el.addEventListener('click', e => { e.stopPropagation(); this.lastOverlayClick = Date.now(); onClick(r); });
+      this.dots.push(this._overlay(r.lat, r.lng, el, 4));
+    });
+  },
+  selDot(id){ document.querySelectorAll('.dot').forEach(e => e.classList.toggle('sel', e.dataset.id === id)); },
+  clearDots(){ this.dots.forEach(d => d.remove()); this.dots = []; },
   setPlace(r){
     this.clearPlace();
     const el = document.createElement('div'); el.className = 'mk place';
@@ -535,7 +575,7 @@ function show(id, push = true){
   if (id === 'mapScr') MapA.load().then(() => { MapA.relayout(); drawMap(); }).catch(e => toast(e.message));
 }
 function back(){
-  closeSheet(); if (!$('#pw').hidden) hidePlace(true);
+  closeSheet(); hidePlace(true);
   stack.pop(); const prev = stack[stack.length - 1] || 'home';
   if (prev === 'home') stack = ['home'];
   show(prev, false);
@@ -612,38 +652,106 @@ $('#toMap').addEventListener('click', () => { S.mode = 'find'; show('mapScr'); }
 $('#toList').addEventListener('click', () => { closeSheet(); if (stack.includes('list')) back(); else { stack = ['home']; show('list'); renderList(); } });
 
 /* ---------------- 검색 (리스트·지도 공통) ---------------- */
-let results = [];
+let results = [], sortMode = 'rel', lastQ = '';
+const normName = v => String(v || '').toLowerCase().replace(/[\s()·\-_.,]/g, '');
+function relScore(name, q){
+  const n = normName(name), k = normName(q);
+  if (!k) return 3;
+  if (n === k) return 0;
+  if (n.startsWith(k)) return 1;
+  if (n.includes(k)) return 2;
+  return 3;   // 이름엔 없고 주소·업종에서 걸린 결과
+}
+function sortResults(){
+  if (sortMode === 'dist') results.sort((a, b) => (a._s > 2) - (b._s > 2) || a._d - b._d);
+  // 관련도순: 이름에 검색어가 들어간 곳 먼저, 그 안에서는 카카오 정확도 순서(내 주변 20km 결과가 앞)
+  else results.sort((a, b) => (a._s > 2) - (b._s > 2) || a._i - b._i);
+}
 document.querySelectorAll('[data-search]').forEach(f => f.addEventListener('submit', async e => {
   e.preventDefault();
   const inp = f.querySelector('input'); const q = inp.value.trim(); if (!q) return;
   inp.blur();
   await MapA.load().catch(() => {});
   const near = S.me || S.origin || mapCenter() || C.DEFAULT_CENTER;
-  results = await MapA.search(q, near);
-  if (!results.length) return toast('‘' + q + '’ 검색 결과가 없어요');
-  const r = results[0];
-  if (f.closest('#list')){
+  const raw = await MapA.search(q, near);
+  if (!raw.length) return toast('‘' + q + '’ 검색 결과가 없어요');
+  lastQ = q;
+  results = raw.map((r, i) => ({ ...r, _i: i, _s: relScore(r.name, q), _d: distM(S.me || near, r) }));
+  // 같은 이름으로 시작하는 곳이 여러 개면(스타벅스 등 체인) 거리순, 아니면 관련도순
+  const chain = results.filter(r => r._s <= 1).length >= 3;
+  sortMode = chain ? 'dist' : 'rel';
+  sortResults();
+  // 지역명 검색으로 한 곳만 나오면 바로 그 위치로
+  if (results.length === 1 && results[0].kind === 'addr' && f.closest('#list')){
+    const r = results[0];
     S.origin = { lat: r.lat, lng: r.lng }; S.isMe = false; S.originLabel = r.name || q;
     $('#locLabel').innerHTML = '<b>' + esc(S.originLabel) + '</b> 기준';
-    renderList();
-  } else {
-    showPlace(r);
+    return renderList();
   }
+  if (f.closest('#list')){ S.mode = 'find'; show('mapScr'); $('#mapScr input').value = q; await MapA.load(); }
+  if (results.length === 1) return showPlace(results[0]);
+  showResults(true);
 }));
 function mapCenter(){
   if (!MapA.map) return null;
-  if (MapA.kind === 'kakao'){ const c = MapA.map.getCenter(); return { lat: c.getLat(), lng: c.getLng() }; }
-  const c = MapA.map.getCenter(); return { lat: c.lat, lng: c.lng };
+  const c = MapA.map.getCenter();
+  return MapA.kind === 'kakao' ? { lat: c.getLat(), lng: c.getLng() } : { lat: c.lat, lng: c.lng };
 }
 
-/* ---------------- 장소 위젯 (검색 결과 카드) ---------------- */
+/* ---------------- 검색 결과 리스트 (지도 아래 패널) ---------------- */
+const icTo = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1E6BFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19V12a4 4 0 0 1 4-4h10"/><path d="m15 4 4 4-4 4"/></svg>';
+const icInfo = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1E6BFF" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/></svg>';
+let rsShown = 20;
+function showResults(fit){
+  closeSheet(); $('#pw').hidden = true; MapA.clearPlace();
+  $('#hint').hidden = true; $('#toList').style.display = 'none';
+  const el = $('#rs');
+  const list = results.slice(0, rsShown);
+  el.innerHTML = `
+    <div class="grab"></div>
+    <div class="rs-h">
+      <b>‘${esc(lastQ)}’ 검색 결과 <span>${results.length}</span></b>
+      <div class="sortseg" id="rsSort"><button type="button" data-m="rel" class="${sortMode === 'rel' ? 'on' : ''}">관련도순</button><button type="button" data-m="dist" class="${sortMode === 'dist' ? 'on' : ''}">거리순</button></div>
+      <button class="iconbtn" id="rsX" aria-label="닫기"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#4E5968" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    </div>
+    <ul>${list.map((r, i) => {
+      const nm = encodeURIComponent(r.name);
+      return `<li>
+        <button class="ri" type="button" data-i="${i}">
+          <div class="rn"><i>${i + 1}</i>${esc(r.name)}${r.cat ? `<small>${esc(r.cat)}</small>` : ''}</div>
+          <div class="ra"><b>${fmtD(r._d)}</b> · ${esc(r.road || r.jibun)}</div>
+        </button>
+        <div class="rb">
+          <a href="https://map.kakao.com/link/to/${nm},${r.lat},${r.lng}" target="_blank" rel="noopener" aria-label="길찾기">${icTo}</a>
+          <a href="${esc(r.url || `https://map.kakao.com/link/map/${nm},${r.lat},${r.lng}`)}" target="_blank" rel="noopener" aria-label="상세보기">${icInfo}</a>
+          <button class="pick" type="button" data-p="${i}">${S.mode === 'add' ? '여기에 화장실 추가' : '이 근처 화장실'}</button>
+        </div></li>`; }).join('')}
+      ${results.length > rsShown ? `<li><button class="rmore" id="rsMore" type="button">결과 더 보기 (${results.length - rsShown}개)</button></li>` : ''}
+    </ul>`;
+  el.hidden = false;
+  MapA.setDots(list, r => showPlace(r));
+  const pts = list.slice(0, 8);
+  if (fit) MapA.fit(S.me && sortMode === 'dist' ? [S.me, ...pts] : pts, Math.round(el.offsetHeight + 30));
+  $('#rsX').onclick = hideResults;
+  $('#rsSort').onclick = e => { const b = e.target.closest('button'); if (!b || b.dataset.m === sortMode) return; sortMode = b.dataset.m; sortResults(); rsShown = 20; showResults(true); el.querySelector('ul').scrollTop = 0; };
+  if ($('#rsMore')) $('#rsMore').onclick = () => { const st = el.querySelector('ul').scrollTop; rsShown += 20; showResults(false); el.querySelector('ul').scrollTop = st; };
+  el.querySelectorAll('.ri').forEach(b => b.onclick = () => showPlace(list[+b.dataset.i]));
+  el.querySelectorAll('.pick').forEach(b => b.onclick = () => pickPlace(list[+b.dataset.p]));
+}
+function hideResults(){
+  $('#rs').hidden = true; MapA.clearDots(); results = [];
+  if (S.mode === 'find') $('#toList').style.display = ''; else $('#hint').hidden = false;
+}
+
+/* ---------------- 장소 위젯 (한 곳 선택) ---------------- */
 function showPlace(r){
   closeSheet();
-  MapA.setPlace(r); MapA.center(r.lat, r.lng, true);
+  const fromList = !$('#rs').hidden || results.length > 1;
+  $('#rs').hidden = true;
+  MapA.setPlace(r); MapA.selDot(r.id); MapA.center(r.lat, r.lng, true);
   $('#hint').hidden = true; $('#toList').style.display = 'none';
   const d = S.me ? distM(S.me, r) : null;
   const nm = encodeURIComponent(r.name);
-  const others = results.filter(x => x !== r).slice(0, 10);
   const w = $('#pw');
   w.innerHTML = `
     <button class="pw-x" id="pwX" aria-label="닫기"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#4E5968" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
@@ -657,25 +765,25 @@ function showPlace(r){
       <a href="${esc(r.url || `https://map.kakao.com/link/map/${nm},${r.lat},${r.lng}`)}" target="_blank" rel="noopener">상세보기</a>
     </div>
     <button class="btn pri" id="pwGo">${S.mode === 'add' ? '여기에 화장실 정보 추가' : '이 근처 화장실 보기'}</button>
-    ${others.length ? `<details class="pw-more"><summary>다른 검색 결과 ${others.length}개 보기</summary><ul>${others.map((x, i) =>
-      `<li><button type="button" data-i="${results.indexOf(x)}">${esc(x.name)}<span>${S.me ? fmtD(distM(S.me, x)) : esc((x.road || x.jibun).split(' ').slice(0, 3).join(' '))}</span></button></li>`).join('')}</ul></details>` : ''}`;
+    ${fromList && results.length > 1 ? `<button class="pw-back" id="pwBack" type="button"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#4E5968" stroke-width="2.4" stroke-linecap="round"><path d="m15 5-7 7 7 7"/></svg>검색 결과 목록으로</button>` : ''}`;
   w.hidden = false;
-  $('#pwX').onclick = hidePlace;
-  w.querySelectorAll('.pw-more button').forEach(b => b.onclick = () => showPlace(results[+b.dataset.i]));
-  $('#pwGo').onclick = () => {
-    if (S.mode === 'add'){
-      hidePlace(true);
-      MapA.setPin(r.lat, r.lng);
-      openForm({ lat: r.lat, lng: r.lng, jibun: r.jibun, road: r.road, building: r.kind === 'place' ? r.name : '' });
-    } else {
-      S.origin = { lat: r.lat, lng: r.lng }; S.isMe = false; S.originLabel = r.name;
-      hidePlace();
-      stack = ['home']; show('list'); $('#locLabel').innerHTML = '<b>' + esc(S.originLabel) + '</b> 기준'; renderList();
-    }
-  };
+  $('#pwX').onclick = () => hidePlace();
+  if ($('#pwBack')) $('#pwBack').onclick = () => { w.hidden = true; MapA.clearPlace(); showResults(false); };
+  $('#pwGo').onclick = () => pickPlace(r);
+}
+function pickPlace(r){
+  if (S.mode === 'add'){
+    $('#rs').hidden = true; $('#pw').hidden = true; MapA.clearPlace(); MapA.clearDots();
+    MapA.center(r.lat, r.lng, true); MapA.setPin(r.lat, r.lng);
+    openForm({ lat: r.lat, lng: r.lng, jibun: r.jibun, road: r.road, building: r.kind === 'place' ? r.name : '' });
+  } else {
+    S.origin = { lat: r.lat, lng: r.lng }; S.isMe = false; S.originLabel = r.name;
+    hidePlace(true); hideResults();
+    stack = ['home']; show('list'); $('#locLabel').innerHTML = '<b>' + esc(S.originLabel) + '</b> 기준'; renderList();
+  }
 }
 function hidePlace(keepHint){
-  $('#pw').hidden = true; MapA.clearPlace();
+  $('#pw').hidden = true; MapA.clearPlace(); MapA.clearDots(); results = []; $('#rs').hidden = true;
   if (S.mode === 'find') $('#toList').style.display = '';
   else if (keepHint !== true) $('#hint').hidden = false;
 }
@@ -700,7 +808,7 @@ function drawMap(recenter = true){
 }
 MapA.load().then(() => MapA.onClick(async (lat, lng) => {
   if (S.mode !== 'add') return;
-  if (!$('#pw').hidden) hidePlace(true);
+  if (!$('#pw').hidden || !$('#rs').hidden) hidePlace(true);
   $('#hint').hidden = true;
   MapA.setPin(lat, lng);
   const addr = await MapA.reverse(lat, lng);
