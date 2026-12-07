@@ -131,6 +131,15 @@ html[data-skin=beige] #list .item{border-bottom-color:rgba(60,40,10,.07)}
 .loc{display:flex;align-items:center;gap:6px;margin-top:14px;color:var(--ink2);font-size:14px}
 .loc b{color:var(--ink);font-weight:600}
 .loc button{margin-left:auto;color:var(--brand);font-weight:600;font-size:14px;padding:6px 4px}
+.bchips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:10px calc(-1 * var(--side)) 0;padding:2px var(--side) 4px}
+.bchips::-webkit-scrollbar{display:none}
+.bchips button{flex:none;height:40px;padding:0 14px 0 6px;border-radius:999px;background:#fff;border:1px solid var(--line);display:flex;align-items:center;gap:7px;font-size:15px;font-weight:700;color:var(--ink);white-space:nowrap;box-shadow:0 1px 4px rgba(0,0,0,.05)}
+.bchips button .bic{width:28px;height:28px;font-size:13px}
+.bchips button.on{border-color:var(--brand);background:var(--brand-l);color:var(--brand);box-shadow:inset 0 0 0 1px var(--brand)}
+.optbtn{flex:none;height:40px;padding:0 12px;border-radius:12px;background:var(--gray);display:flex;align-items:center;gap:6px;font-size:14px;font-weight:700;color:var(--ink2);white-space:nowrap}
+.optbtn.on{background:var(--brand-l);color:var(--brand)}
+.optbtn i{font-style:normal;min-width:20px;height:20px;border-radius:10px;background:var(--brand);color:#fff;font-size:12px;display:grid;place-items:center;padding:0 5px}
+.optbtn i[hidden]{display:none}
 .list-body{flex:1;overflow-y:auto;padding:0 0 calc(110px + var(--safe-b))}
 .sep{height:10px;background:var(--gray)}
 .item{display:flex;gap:14px;padding:18px 20px;border-bottom:1px solid var(--gray);width:100%;text-align:left;align-items:flex-start}
@@ -167,7 +176,7 @@ html[data-skin=beige] #list .item{border-bottom-color:rgba(60,40,10,.07)}
   <div class="topbar">
     <button class="iconbtn" data-back aria-label="뒤로"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#191F28" stroke-width="2.2" stroke-linecap="round"><path d="m15 5-7 7 7 7"/></svg></button>
     <h1>가까운 화장실</h1>
-    <button class="optbtn" id="optBtn" type="button"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>옵션<i id="optN" hidden></i></button>
+    <button class="optbtn" id="optBtn" type="button"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>옵션<i id="optN" hidden></i></button>
   </div>
   <div class="list-head">
     <form class="search" data-search>
@@ -179,6 +188,10 @@ html[data-skin=beige] #list .item{border-bottom-color:rgba(60,40,10,.07)}
       <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="color:var(--brand)"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7Zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5Z"/></svg>
       <span id="locLabel"><b>현재 위치</b> 확인 중…</span>
       <button id="reLocate">내 위치로</button>
+    </div>
+    <div class="bchips" id="bChips">
+      <button type="button" data-brand="mc"><span class="bic mc">M</span>맥도날드</button>
+      <button type="button" data-brand="sb"><span class="bic sb">S</span>스타벅스</button>
     </div>
   </div>
   <div class="sep"></div>
@@ -257,6 +270,7 @@ html[data-skin=beige] #list .item{border-bottom-color:rgba(60,40,10,.07)}
 .rs .rb .pick{margin-left:auto;height:38px;padding:0 14px;border-radius:999px;background:var(--brand);color:#fff;font-size:13px;font-weight:700}
 .onote{margin:18px 0 -8px;font-size:13px;color:var(--ink3)}
 .ballbtns{display:flex;gap:6px}
+.onote{margin:14px 0 0;font-size:13px;color:var(--ink3)}
 .dtchip{height:38px;padding:0 12px;border-radius:10px;background:var(--gray);font-size:13px;font-weight:700;color:var(--ink3);white-space:nowrap;margin-left:6px}
 .dtchip.on{background:var(--brand);color:#fff}
 .dtb{font-style:normal;font-size:11px;font-weight:800;color:#fff;background:#E2504C;border-radius:5px;padding:1px 5px;margin-left:6px;vertical-align:3px}
@@ -755,53 +769,6 @@ async function loadData(){
   try { await Store.list(); }
   catch (e) { toast('데이터를 불러오지 못했어요: ' + e.message); }
 }
-/* ---------------- 옵션(필터): 이 기기에 저장 ---------------- */
-const FIL = Object.assign({ pw: 'any', rating: 0, allday: false, split: false, open: false, park: false }, LS.get('mytoilet.filter', {}));
-FIL.brands = Object.assign({ sb: true, sbdt: true, mc: true, mcdt: true }, FIL.brands || {});
-const filCount = () => (FIL.pw !== 'any') + (FIL.rating > 0) + FIL.allday + FIL.split + FIL.open + FIL.park + Object.values(FIL.brands).filter(v => !v).length;
-function passes(t){
-  const pw = parseSplit(t.password), vals = [pw.m, pw.w].filter(Boolean);
-  if (FIL.pw === 'none' && !vals.some(v => v === '없음')) return false;
-  if (FIL.pw === 'has' && !vals.some(v => v !== '없음')) return false;
-  if (FIL.rating){ const r = parseSplit(t.rating); if (!Math.max(+r.m || 0, +r.w || 0) || Math.max(+r.m || 0, +r.w || 0) < FIL.rating) return false; }
-  const is24 = t.allday || t.hours === '24시간' || /^00:00~24:00$/.test(t.hours || '');
-  if (FIL.allday && !is24) return false;
-  if (FIL.split && t.gender !== '분리') return false;
-  if (FIL.open && t.storeOnly) return false;
-  if (FIL.park && t.parking !== '가능') return false;
-  return true;
-}
-function syncOptBtn(){ const n = filCount(); $('#optN').hidden = !n; $('#optN').textContent = n; $('#optBtn').classList.toggle('on', !!n); }
-function openOptions(){
-  const seg = (k, opts) => `<div class="setg" data-k="${k}" style="grid-template-columns:repeat(${opts.length},minmax(0,1fr))">${opts.map(([v, l]) =>
-    `<button type="button" data-v="${v}" class="${String(FIL[k]) === String(v) ? 'on' : ''}">${l}</button>`).join('')}</div>`;
-  const chk = (k, l) => `<button type="button" class="check ${FIL[k] ? 'on' : ''}" data-c="${k}"><i></i>${l}</button>`;
-  openSheet(`
-    <div class="sh-head"><div class="sh-title">옵션</div><button type="button" class="close-btn" id="oClose">닫기</button></div>
-    <div class="f"><div class="ffh"><span class="lb">화장실 제공 매장 (항상 표시)</span>
-      <span class="ballbtns"><button type="button" class="diff" id="bAll">전체 선택</button><button type="button" class="diff" id="bNone">전체 해제</button></span></div>
-      <div class="setg" id="bSel">${BRAND_OPTS.map(([k, l]) => `<button type="button" data-b="${k}" class="${FIL.brands[k] ? 'on' : ''}">${l}</button>`).join('')}</div></div>
-    <p class="onote">아래 조건은 팀이 등록한 화장실에 적용돼요.</p>
-    <div class="f"><span class="lb">비밀번호</span>${seg('pw', [['any', '상관없음'], ['none', '없는 곳'], ['has', '있는 곳']])}</div>
-    <div class="f"><span class="lb">청결도</span>${seg('rating', [[0, '전체'], [3, '★3 이상'], [4, '★4 이상'], [5, '★5']])}</div>
-    <div class="f"><span class="lb">그 외</span>
-      ${chk('allday', '24시간 개방만')}${chk('split', '남녀 분리된 곳만')}${chk('open', '매장 운영시간 제한 없는 곳만')}${chk('park', '주차 가능한 곳만')}</div>`,
-    `<button class="btn sub" id="oReset">초기화</button><button class="btn pri" id="oDone">적용</button>`);
-  const save = () => { LS.set('mytoilet.filter', FIL); syncOptBtn(); renderList(); };
-  document.querySelectorAll('#shBody .setg').forEach(g => g.onclick = e => {
-    const b = e.target.closest('button'); if (!b) return;
-    FIL[g.dataset.k] = g.dataset.k === 'rating' ? +b.dataset.v : b.dataset.v;
-    g.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); save();
-  });
-  document.querySelectorAll('#shBody [data-c]').forEach(b => b.onclick = () => { FIL[b.dataset.c] = !FIL[b.dataset.c]; b.classList.toggle('on', FIL[b.dataset.c]); save(); });
-  $('#bSel').onclick = e => { const b = e.target.closest('button'); if (!b) return; FIL.brands[b.dataset.b] = !FIL.brands[b.dataset.b]; b.classList.toggle('on', FIL.brands[b.dataset.b]); save(); };
-  const setAll = v => { BRAND_OPTS.forEach(([k]) => FIL.brands[k] = v); document.querySelectorAll('#bSel button').forEach(b => b.classList.toggle('on', v)); save(); };
-  $('#bAll').onclick = () => setAll(true); $('#bNone').onclick = () => setAll(false);
-  $('#oReset').onclick = () => { Object.assign(FIL, { pw: 'any', rating: 0, allday: false, split: false, open: false, park: false, brands: { sb: true, sbdt: true, mc: true, mcdt: true } }); save(); openOptions(); };
-  $('#oClose').onclick = closeSheet; $('#oDone').onclick = closeSheet;
-}
-$('#optBtn').addEventListener('click', openOptions);
-syncOptBtn();
 /* ---------------- 스타벅스·맥도날드: 화장실 제공 매장 자동 표시 ---------------- */
 const BRANDS = [['sb', '스타벅스'], ['mc', '맥도날드']];
 const BRAND_OPTS = [['sb', '스타벅스'], ['sbdt', '스타벅스 DT'], ['mc', '맥도날드'], ['mcdt', '맥도날드 DT']];
@@ -825,10 +792,49 @@ async function ensureBrands(o){
     if ($('#mapScr').classList.contains('on') && S.mode === 'find') drawMap(false);
   } catch (e) { brandCache.loading = false; }
 }
+/* ---------------- 브랜드 칩 · 옵션(24시간, 주차) ---------------- */
+let brandOnly = null;   // 'sb' | 'mc' | null
+const OPT = Object.assign({ allday: false, park: false }, LS.get('mytoilet.opt', {}));
+const optOn = () => OPT.allday || OPT.park;
+const brandOf = t => { const n = normName(t.place || t.building || t.name); return n.includes('스타벅스') ? 'sb' : n.includes('맥도날드') ? 'mc' : null; };
+function visibleRegistered(){
+  return Store.cache.filter(t => {
+    if (brandOnly && brandOf(t) !== brandOnly) return false;
+    if (OPT.allday && !(t.allday || t.hours === '24시간')) return false;
+    if (OPT.park && t.parking !== '가능') return false;
+    return true;
+  });
+}
+function syncOpt(){ const n = OPT.allday + OPT.park; $('#optN').hidden = !n; $('#optN').textContent = n; $('#optBtn').classList.toggle('on', !!n); }
+function openOptions(){
+  const chk = (k, l) => `<button type="button" class="check ${OPT[k] ? 'on' : ''}" data-o="${k}"><i></i>${l}</button>`;
+  openSheet(`
+    <div class="sh-head"><div class="sh-title">옵션</div><button type="button" class="close-btn" id="oClose">닫기</button></div>
+    <div class="f">${chk('allday', '24시간 개방만')}${chk('park', '주차 가능한 곳만')}</div>
+    <p class="onote">옵션을 켜면 정보가 등록된 화장실만 보여요.</p>`,
+    `<button class="btn sub" id="oReset">초기화</button><button class="btn pri" id="oDone">적용</button>`);
+  const save = () => { LS.set('mytoilet.opt', OPT); syncOpt(); renderList(); };
+  document.querySelectorAll('#shBody [data-o]').forEach(b => b.onclick = () => { OPT[b.dataset.o] = !OPT[b.dataset.o]; b.classList.toggle('on', OPT[b.dataset.o]); save(); });
+  $('#oReset').onclick = () => { OPT.allday = OPT.park = false; save(); document.querySelectorAll('#shBody [data-o]').forEach(b => b.classList.remove('on')); };
+  $('#oClose').onclick = closeSheet; $('#oDone').onclick = closeSheet;
+}
+$('#optBtn').addEventListener('click', openOptions);
+syncOpt();
+$('#bChips').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  brandOnly = brandOnly === b.dataset.brand ? null : b.dataset.brand;
+  $('#bChips').querySelectorAll('button').forEach(x => x.classList.toggle('on', x.dataset.brand === brandOnly));
+  renderList(); $('#listBody').scrollTop = 0;
+});
 function brandItems(){
-  return brandCache.items.filter(b => FIL.brands[brandKey(b)] !== false)
+  if (optOn()) return [];   // 24시간·주차 정보가 없는 미등록 매장은 옵션 사용 시 숨김
+  const o = S.origin || S.me || C.DEFAULT_CENTER;
+  return brandCache.items
+    .filter(b => !brandOnly || b.brand === brandOnly)
     // 이미 우리가 등록한 매장(40m 안, 같은 브랜드)은 중복으로 띄우지 않음
-    .filter(b => !Store.cache.some(t => distM(t, b) < 40 && normName(t.place || t.building).includes(normName(b.brandName))));
+    .filter(b => !Store.cache.some(t => distM(t, b) < 40 && normName(t.place || t.building).includes(normName(b.brandName))))
+    // 평소엔 스타벅스·맥도날드 합쳐서 가까운 10곳, 칩을 누르면 그 브랜드 20곳
+    .sort((a, b) => distM(o, a) - distM(o, b)).slice(0, brandOnly ? 20 : 10);
 }
 function openBrand(b){
   const o = S.origin || S.me, d = o ? distM(o, b) : null, nm = encodeURIComponent(b.name);
@@ -844,7 +850,7 @@ function openBrand(b){
 }
 function sorted(){
   const o = S.origin || C.DEFAULT_CENTER;
-  return Store.cache.filter(passes).concat(brandItems()).map(t => ({ ...t, _d: distM(o, t) })).sort((a, b) => a._d - b._d);
+  return visibleRegistered().concat(brandItems()).map(t => ({ ...t, _d: distM(o, t) })).sort((a, b) => a._d - b._d);
 }
 function renderListLoading(){
   $('#listBody').innerHTML = Array.from({ length: 5 }, () =>
@@ -874,12 +880,11 @@ const toiletIc = '<svg width="22" height="22" viewBox="0 0 24 24" fill="currentC
 function renderList(){
   ensureBrands(S.origin || C.DEFAULT_CENTER);
   const a = sorted().slice(0, 100);
-  if (!a.length && Store.cache.length && filCount()){
-    $('#listBody').innerHTML = '<div class="empty"><b>옵션에 맞는 화장실이 없어요</b>옵션을 바꾸거나 초기화해 보세요.<br><button class="btn sub" id="emptyOpt">옵션 초기화</button></div>';
-    $('#emptyOpt').onclick = () => { Object.assign(FIL, { pw: 'any', rating: 0, allday: false, split: false, open: false, park: false, brands: { sb: true, sbdt: true, mc: true, mcdt: true } }); LS.set('mytoilet.filter', FIL); syncOptBtn(); renderList(); };
+  const banner = Store.remote ? '' : '<div class="banner">지금은 이 브라우저에만 저장돼요. 팀이 함께 쓰려면 설정에 구글 시트 주소를 넣어주세요.</div>';
+  if (!a.length && (optOn() || brandOnly) && Store.cache.length){
+    $('#listBody').innerHTML = banner + '<div class="empty"><b>조건에 맞는 화장실이 없어요</b>옵션이나 위쪽 매장 버튼을 꺼보세요.</div>';
     return;
   }
-  const banner = Store.remote ? '' : '<div class="banner">지금은 이 브라우저에만 저장돼요. 팀이 함께 쓰려면 설정에 구글 시트 주소를 넣어주세요.</div>';
   if (!a.length){
     $('#listBody').innerHTML = banner + '<div class="empty"><b>아직 등록된 화장실이 없어요</b>직접 다니면서 첫 번째 화장실을 등록해 보세요.<br><button class="btn pri" id="emptyAdd">정보 추가하러 가기</button></div>';
     $('#emptyAdd').onclick = () => $('#goAdd').click();
@@ -1070,7 +1075,7 @@ function hidePlace(keepHint){
 /* ---------------- 지도 그리기 ---------------- */
 function drawMap(recenter = true){
   MapA.clear(); MapA.clearPin();
-  Store.cache.filter(t => S.mode === 'add' || passes(t)).forEach(t => MapA.addMark(t, t2 => { MapA.select(t2.id); S.mode === 'add' ? openForm(t2) : openDetail(t2); }));
+  (S.mode === 'add' ? Store.cache : visibleRegistered()).forEach(t => MapA.addMark(t, t2 => { MapA.select(t2.id); S.mode === 'add' ? openForm(t2) : openDetail(t2); }));
   if (S.mode === 'find') brandItems().forEach(b => MapA.addMark(b, x => openBrand(x), 'b' + b.brand));
   if (S.me) MapA.setMe(S.me);
   const hint = $('#hint');
@@ -1166,7 +1171,7 @@ function openDetail(t){
       ${mm[k] ? `<b>메모</b><span class="mm">${esc(mm[k])}</span>` : ''}</p></div>`;
   const rows = [
     ['지번 주소', t.jibun], ['도로명', t.road], ['위치', sep ? '' : fl.m], ['개방 시간', t.storeOnly ? '매장 운영시간 내에만 이용 가능' + (t.hours ? '\n(' + t.hours + ')' : '') : (t.allday ? '24시간' : t.hours)],
-    ['비밀번호', sep ? '' : pw2.m], ['청결도', sep ? '' : stars(rt.m)], ['휴지', sep ? '' : pp.m], ['주차', t.parking === '가능' ? '가능' : ''], ['메모', sep ? '' : mm.m],
+    ['비밀번호', sep ? '' : pw2.m], ['청결도', sep ? '' : stars(rt.m)], ['휴지', sep ? '' : pp.m], ['주차', [t.parking === '가능' ? '가능' : '', t.parkMemo].filter(Boolean).join(' · ')], ['메모', sep ? '' : mm.m],
     ['입력 기록', authorLines(t).join('\n')]
   ].filter(r => r[1]);
   openSheet(`
@@ -1245,7 +1250,7 @@ function openForm(t){
     etc: (() => { const a = parseSplit(t.paper), b = parseSplit(t.memo);
       return { split: f.gender === '분리' && (a.m !== a.w || b.m !== b.w), m: { paper: a.m === '있음', memo: b.m }, w: { paper: a.w === '있음', memo: b.w } }; })()
   };
-  const LBL = { floor: ['화장실 위치', '위치가 달라요'], pw: ['비밀번호', '비밀번호가 달라요'], rating: ['청결도', '청결도가 달라요'], etc: ['휴지·메모', '남녀가 달라요'] };
+  const LBL = { floor: ['화장실 위치', '남녀가 달라요'], pw: ['비밀번호', '남녀가 달라요'], rating: ['청결도', '남녀가 달라요'], etc: ['휴지·메모', '남녀가 달라요'] };
   const ctl = (k, g) => {
     const v = V[k][g];
     if (k === 'floor') return `<input class="in" data-k="floor" data-g="${g}" value="${esc(v)}" autocomplete="off" placeholder="예: ${g === 'w' ? '2층 계단 오른쪽' : '1층 엘리베이터 왼쪽'}">`;
@@ -1280,7 +1285,8 @@ function openForm(t){
       <button type="button" class="check" id="fStore"><i></i>매장 운영시간 내에만 이용 가능</button>
     </div>
     <div class="f"><span class="lb">주차</span>
-      <button type="button" class="check ${f.parking ? 'on' : ''}" id="fPark" aria-pressed="${f.parking}"><i></i>주차 가능</button></div>
+      <div class="etc"><button type="button" class="check ${f.parking ? 'on' : ''}" id="fPark" aria-pressed="${f.parking}"><i></i>주차 가능</button>
+      <input class="in sm" id="fParkMemo" value="${esc(t.parkMemo || '')}" autocomplete="off" placeholder="메모 (짧게)"></div></div>
     <div class="f"><label for="fAuthor">${isNew ? '입력한 사람' : '이번에 수정한 사람'}</label>
       ${!isNew && f.author ? `<div class="hist">${authorLines(f).map(l => `<span>${esc(l)}</span>`).join('')}</div>` : ''}
       <input class="in" id="fAuthor" value="" placeholder="이름 또는 닉네임"></div>`,
@@ -1345,6 +1351,7 @@ function openForm(t){
     f.memo = joinPw({ m: V.etc.m.memo.trim(), w: V.etc.w.memo.trim() }, sp('etc'));
     if (f.storeOnly) f.hours = '';
     f.parking = f.parking === true || f.parking === '가능' ? '가능' : '';
+    f.parkMemo = $('#fParkMemo').value.trim();
     const who = $('#fAuthor').value.trim();
     if (!f.place && !f.jibun){ toast('건물 이름이나 주소 중 하나는 적어주세요'); $('#fPlace').focus(); return; }
     if (!who){ toast((isNew ? '입력한' : '수정한') + ' 사람 이름을 적어주세요'); $('#fAuthor').focus(); return; }
