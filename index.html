@@ -135,6 +135,8 @@ html[data-skin=beige] #list .item{border-bottom-color:rgba(60,40,10,.07)}
 .bchips::-webkit-scrollbar{display:none}
 .bchips button{flex:none;height:40px;padding:0 14px 0 6px;border-radius:999px;background:#fff;border:1px solid var(--line);display:flex;align-items:center;gap:7px;font-size:15px;font-weight:700;color:var(--ink);white-space:nowrap;box-shadow:0 1px 4px rgba(0,0,0,.05)}
 .bchips button .bic{width:28px;height:28px;font-size:13px}
+.bchips .oic{width:28px;height:28px;border-radius:50%;background:var(--gray);color:var(--ink2);display:grid;place-items:center;font-size:14px;font-weight:800}
+.bchips button.on .oic{background:var(--brand);color:#fff}
 .bchips button.on{border-color:var(--brand);background:var(--brand-l);color:var(--brand);box-shadow:inset 0 0 0 1px var(--brand)}
 .optbtn{flex:none;height:40px;padding:0 12px;border-radius:12px;background:var(--gray);display:flex;align-items:center;gap:6px;font-size:14px;font-weight:700;color:var(--ink2);white-space:nowrap}
 .optbtn.on{background:var(--brand-l);color:var(--brand)}
@@ -176,7 +178,6 @@ html[data-skin=beige] #list .item{border-bottom-color:rgba(60,40,10,.07)}
   <div class="topbar">
     <button class="iconbtn" data-back aria-label="뒤로"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#191F28" stroke-width="2.2" stroke-linecap="round"><path d="m15 5-7 7 7 7"/></svg></button>
     <h1>가까운 화장실</h1>
-    <button class="optbtn" id="optBtn" type="button"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>옵션<i id="optN" hidden></i></button>
   </div>
   <div class="list-head">
     <form class="search" data-search>
@@ -192,6 +193,8 @@ html[data-skin=beige] #list .item{border-bottom-color:rgba(60,40,10,.07)}
     <div class="bchips" id="bChips">
       <button type="button" data-brand="mc"><span class="bic mc">M</span>맥도날드</button>
       <button type="button" data-brand="sb"><span class="bic sb">S</span>스타벅스</button>
+      <button type="button" data-opt="allday"><span class="oic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>24시간</button>
+      <button type="button" data-opt="park"><span class="oic">P</span>주차 가능</button>
     </div>
   </div>
   <div class="sep"></div>
@@ -366,6 +369,9 @@ textarea.in{height:88px;padding:12px 14px;resize:vertical}
 .srow>:last-child{flex:1;min-width:0}
 .srow .stars button{width:40px;height:40px}.srow .stars svg{width:26px;height:26px}
 .etc{display:flex;align-items:center;gap:8px}
+.pp2{display:flex;flex:none;background:var(--gray);border-radius:10px;padding:3px;gap:2px}
+.pp2 button{height:38px;padding:0 10px;border-radius:8px;font-size:13px;font-weight:700;color:var(--ink3);white-space:nowrap}
+.pp2 button.on{background:#fff;color:var(--brand);box-shadow:0 1px 4px rgba(0,0,0,.1)}
 .etc .check{margin:0;flex:none;font-size:14px;white-space:nowrap}
 .in.sm{height:44px;font-size:15px}
 .hrow{display:flex;gap:8px}
@@ -630,7 +636,7 @@ const MapA = {
   },
 
   /* 검색 → 결과 목록. 상호명은 키워드검색(내 주변 20km 우선, 최대 45개), 지역명은 주소검색 */
-  search(q, near){
+  search(q, near, minCount = 3){
     const regionish = /(특별시|광역시|시|도|구|군|동|읍|면|리|가|로|길)$/.test(q.replace(/\s+/g, '')) || /\d+(-\d+)?$/.test(q);
     if (this.kind === 'kakao'){
       const OK = kakao.maps.services.Status.OK;
@@ -648,7 +654,7 @@ const MapA = {
       });
       const kwSmart = async () => {
         let a = near ? await kw(20000) : [];
-        if (a.length < 3){ const far = await kw(0); const ids = new Set(a.map(x => x.id)); a = a.concat(far.filter(x => !ids.has(x.id))); }
+        if (a.length < minCount){ const far = await kw(0); const ids = new Set(a.map(x => x.id)); a = a.concat(far.filter(x => !ids.has(x.id))); }
         return a;
       };
       const ad = () => new Promise(r => this.geo.addressSearch(q, (d, s) => r(s === OK ? d.map(fromAddr) : [])));
@@ -783,7 +789,7 @@ async function ensureBrands(o){
     await MapA.load();
     const out = [];
     for (const [code, name] of BRANDS){
-      const a = await MapA.search(name, o);
+      const a = await MapA.search(name, o, 10);
       a.filter(r => normName(r.name).startsWith(normName(name)))
        .forEach(r => out.push({ ...r, id: 'brand-' + r.id, brand: code, brandName: name, dt: isDT(r.name), virtual: true }));
     }
@@ -792,49 +798,39 @@ async function ensureBrands(o){
     if ($('#mapScr').classList.contains('on') && S.mode === 'find') drawMap(false);
   } catch (e) { brandCache.loading = false; }
 }
-/* ---------------- 브랜드 칩 · 옵션(24시간, 주차) ---------------- */
-let brandOnly = null;   // 'sb' | 'mc' | null
+/* ---------------- 위쪽 버튼: 맥도날드·스타벅스(누를 때만 표시) · 24시간 · 주차 ---------------- */
+const brandSel = new Set();   // 'sb', 'mc' 중복 선택
 const OPT = Object.assign({ allday: false, park: false }, LS.get('mytoilet.opt', {}));
-const optOn = () => OPT.allday || OPT.park;
-const brandOf = t => { const n = normName(t.place || t.building || t.name); return n.includes('스타벅스') ? 'sb' : n.includes('맥도날드') ? 'mc' : null; };
 function visibleRegistered(){
   return Store.cache.filter(t => {
-    if (brandOnly && brandOf(t) !== brandOnly) return false;
     if (OPT.allday && !(t.allday || t.hours === '24시간')) return false;
     if (OPT.park && t.parking !== '가능') return false;
     return true;
   });
 }
-function syncOpt(){ const n = OPT.allday + OPT.park; $('#optN').hidden = !n; $('#optN').textContent = n; $('#optBtn').classList.toggle('on', !!n); }
-function openOptions(){
-  const chk = (k, l) => `<button type="button" class="check ${OPT[k] ? 'on' : ''}" data-o="${k}"><i></i>${l}</button>`;
-  openSheet(`
-    <div class="sh-head"><div class="sh-title">옵션</div><button type="button" class="close-btn" id="oClose">닫기</button></div>
-    <div class="f">${chk('allday', '24시간 개방만')}${chk('park', '주차 가능한 곳만')}</div>
-    <p class="onote">옵션을 켜면 정보가 등록된 화장실만 보여요.</p>`,
-    `<button class="btn sub" id="oReset">초기화</button><button class="btn pri" id="oDone">적용</button>`);
-  const save = () => { LS.set('mytoilet.opt', OPT); syncOpt(); renderList(); };
-  document.querySelectorAll('#shBody [data-o]').forEach(b => b.onclick = () => { OPT[b.dataset.o] = !OPT[b.dataset.o]; b.classList.toggle('on', OPT[b.dataset.o]); save(); });
-  $('#oReset').onclick = () => { OPT.allday = OPT.park = false; save(); document.querySelectorAll('#shBody [data-o]').forEach(b => b.classList.remove('on')); };
-  $('#oClose').onclick = closeSheet; $('#oDone').onclick = closeSheet;
+function syncChips(){
+  $('#bChips').querySelectorAll('[data-brand]').forEach(x => x.classList.toggle('on', brandSel.has(x.dataset.brand)));
+  $('#bChips').querySelectorAll('[data-opt]').forEach(x => x.classList.toggle('on', !!OPT[x.dataset.opt]));
 }
-$('#optBtn').addEventListener('click', openOptions);
-syncOpt();
 $('#bChips').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
-  brandOnly = brandOnly === b.dataset.brand ? null : b.dataset.brand;
-  $('#bChips').querySelectorAll('button').forEach(x => x.classList.toggle('on', x.dataset.brand === brandOnly));
-  renderList(); $('#listBody').scrollTop = 0;
+  if (b.dataset.brand){ const k = b.dataset.brand; brandSel.has(k) ? brandSel.delete(k) : brandSel.add(k); }
+  else { OPT[b.dataset.opt] = !OPT[b.dataset.opt]; LS.set('mytoilet.opt', OPT); }
+  syncChips(); renderList(); $('#listBody').scrollTop = 0;
 });
+syncChips();
 function brandItems(){
-  if (optOn()) return [];   // 24시간·주차 정보가 없는 미등록 매장은 옵션 사용 시 숨김
-  const o = S.origin || S.me || C.DEFAULT_CENTER;
-  return brandCache.items
-    .filter(b => !brandOnly || b.brand === brandOnly)
-    // 이미 우리가 등록한 매장(40m 안, 같은 브랜드)은 중복으로 띄우지 않음
-    .filter(b => !Store.cache.some(t => distM(t, b) < 40 && normName(t.place || t.building).includes(normName(b.brandName))))
-    // 평소엔 스타벅스·맥도날드 합쳐서 가까운 10곳, 칩을 누르면 그 브랜드 20곳
-    .sort((a, b) => distM(o, a) - distM(o, b)).slice(0, brandOnly ? 20 : 10);
+  if (!brandSel.size) return [];
+  const me = S.me || S.origin || C.DEFAULT_CENTER;
+  const out = [];
+  brandSel.forEach(code => {
+    brandCache.items.filter(b => b.brand === code)
+      // 이미 우리가 등록한 매장(40m 안, 같은 브랜드)은 중복으로 띄우지 않음
+      .filter(b => !Store.cache.some(t => distM(t, b) < 40 && normName(t.place || t.building).includes(normName(b.brandName))))
+      .sort((a, b) => distM(me, a) - distM(me, b)).slice(0, 10)   // 내 위치 기준 브랜드별 가까운 10곳
+      .forEach(b => out.push(b));
+  });
+  return out;
 }
 function openBrand(b){
   const o = S.origin || S.me, d = o ? distM(o, b) : null, nm = encodeURIComponent(b.name);
@@ -862,7 +858,9 @@ function chipsOf(t){
   if (t.allday || t.hours === '24시간') c.push(['p', '24시간']);
   else if (t.hours && !t.storeOnly) c.push(['', t.hours]);
   if (t.storeOnly) c.push(['', '매장 운영시간 내' + (t.hours ? ' ' + t.hours : '')]);
-  { const pp = parseSplit(t.paper); if (pp.m === '있음' || pp.w === '있음') c.push(['', '휴지 있음']); }
+  { const pp = parseSplit(t.paper);
+    if (pp.m === '있음' || pp.w === '있음') c.push(['', '휴지 있음']);
+    else if (pp.m === '없음' || pp.w === '없음') c.push(['', '휴지 없음']); }
   if (t.parking === '가능') c.push(['p', '주차 가능']);
   if (t.password){
     const p = parseSplit(t.password), vals = [p.m, p.w].filter(Boolean);
@@ -878,11 +876,11 @@ function chipsOf(t){
 }
 const toiletIc = '<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" style="color:var(--brand)"><circle cx="7" cy="4.5" r="2"/><circle cx="17" cy="4.5" r="2"/><path d="M5 8h4l1 7H8.5v6h-3v-6H4l1-7Zm10 0h4l2 8h-2.5v5h-3v-5H13l2-8Z"/></svg>';
 function renderList(){
-  ensureBrands(S.origin || C.DEFAULT_CENTER);
+  if (brandSel.size) ensureBrands(S.me || S.origin || C.DEFAULT_CENTER);
   const a = sorted().slice(0, 100);
   const banner = Store.remote ? '' : '<div class="banner">지금은 이 브라우저에만 저장돼요. 팀이 함께 쓰려면 설정에 구글 시트 주소를 넣어주세요.</div>';
-  if (!a.length && (optOn() || brandOnly) && Store.cache.length){
-    $('#listBody').innerHTML = banner + '<div class="empty"><b>조건에 맞는 화장실이 없어요</b>옵션이나 위쪽 매장 버튼을 꺼보세요.</div>';
+  if (!a.length && (OPT.allday || OPT.park) && Store.cache.length){
+    $('#listBody').innerHTML = banner + '<div class="empty"><b>조건에 맞는 화장실이 없어요</b>위쪽 24시간·주차 가능 버튼을 꺼보세요.</div>';
     return;
   }
   if (!a.length){
@@ -1248,7 +1246,7 @@ function openForm(t){
     pw: mk(t.password, x => x),
     rating: mk(t.rating, x => +x || 0),
     etc: (() => { const a = parseSplit(t.paper), b = parseSplit(t.memo);
-      return { split: f.gender === '분리' && (a.m !== a.w || b.m !== b.w), m: { paper: a.m === '있음', memo: b.m }, w: { paper: a.w === '있음', memo: b.w } }; })()
+      return { split: f.gender === '분리' && (a.m !== a.w || b.m !== b.w), m: { paper: a.m, memo: b.m }, w: { paper: a.w, memo: b.w } }; })()
   };
   const LBL = { floor: ['화장실 위치', '남녀가 달라요'], pw: ['비밀번호', '남녀가 달라요'], rating: ['청결도', '남녀가 달라요'], etc: ['휴지·메모', '남녀가 달라요'] };
   const ctl = (k, g) => {
@@ -1257,7 +1255,7 @@ function openForm(t){
     if (k === 'pw') { const none = v === '없음';
       return `<div class="pwrow"><input class="in" data-k="pw" data-g="${g}" value="${none ? '' : esc(v)}" autocomplete="off" placeholder="${none ? '비밀번호 없음' : '예: 1234*'}" ${none ? 'disabled' : ''}><button type="button" class="none-btn ${none ? 'on' : ''}" data-none="${g}">없음</button></div>`; }
     if (k === 'rating') return `<div class="stars" data-g="${g}">${[1,2,3,4,5].map(n => `<button type="button" data-n="${n}" class="${n <= v ? 'on' : ''}" aria-label="별 ${n}개">${STAR}</button>`).join('')}</div>`;
-    return `<div class="etc"><button type="button" class="check ${v.paper ? 'on' : ''}" data-paper="${g}"><i></i>휴지 있음</button>
+    return `<div class="etc"><div class="pp2">${['있음', '없음'].map(x => `<button type="button" class="${v.paper === x ? 'on' : ''}" data-paper="${g}" data-v="${x}">휴지 ${x}</button>`).join('')}</div>
       <input class="in sm" data-k="memo" data-g="${g}" value="${esc(v.memo)}" autocomplete="off" placeholder="메모 (짧게)"></div>`;
   };
   const fieldHTML = k => {
@@ -1327,7 +1325,8 @@ function openForm(t){
     const st = e.target.closest('.stars button');
     if (st){ const g = st.parentElement.dataset.g, n = +st.dataset.n; V.rating[g] = V.rating[g] === n ? 0 : n; drawField('rating'); return; }
     const pp = e.target.closest('[data-paper]');
-    if (pp){ const g = pp.dataset.paper; V.etc[g].paper = !V.etc[g].paper; pp.classList.toggle('on', V.etc[g].paper); }
+    if (pp){ const g = pp.dataset.paper; V.etc[g].paper = V.etc[g].paper === pp.dataset.v ? '' : pp.dataset.v;
+      pp.parentElement.querySelectorAll('button').forEach(x => x.classList.toggle('on', x.dataset.v === V.etc[g].paper)); }
   });
   if ($('#fCancel')) $('#fCancel').onclick = closeSheet;
   $('#fClose').onclick = closeSheet;
@@ -1346,7 +1345,7 @@ function openForm(t){
     f.floor = joinPw({ m: V.floor.m.trim(), w: V.floor.w.trim() }, sp('floor'));
     f.password = joinPw({ m: V.pw.m.trim(), w: V.pw.w.trim() }, sp('pw'));
     f.rating = joinPw({ m: V.rating.m ? String(V.rating.m) : '', w: V.rating.w ? String(V.rating.w) : '' }, sp('rating'));
-    const pv = g => V.etc[g].paper ? '있음' : '없음';
+    const pv = g => V.etc[g].paper || '';
     f.paper = joinPw({ m: pv('m'), w: pv('w') }, sp('etc'));
     f.memo = joinPw({ m: V.etc.m.memo.trim(), w: V.etc.w.memo.trim() }, sp('etc'));
     if (f.storeOnly) f.hours = '';
