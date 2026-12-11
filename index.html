@@ -716,11 +716,23 @@ function back(){
 }
 document.querySelectorAll('[data-back]').forEach(b => b.addEventListener('click', back));
 
+/* 위치: 한 번 허용받으면 계속 따라가며(watchPosition) 최신 위치를 기억해서,
+   화면을 옮길 때마다 위치를 다시 요청하지 않음 → 허용 창이 덜 뜸 */
+let lastFix = null, watchId = null;
+function startWatch(){
+  if (watchId != null || !navigator.geolocation) return;
+  watchId = navigator.geolocation.watchPosition(
+    p => { lastFix = { lat: p.coords.latitude, lng: p.coords.longitude, t: Date.now() }; },
+    () => {}, { enableHighAccuracy: true, maximumAge: 30000 });
+}
 function locate(){
+  if (lastFix) return Promise.resolve({ lat: lastFix.lat, lng: lastFix.lng });
   return new Promise(res => {
     if (!navigator.geolocation) return res(null);
-    navigator.geolocation.getCurrentPosition(p => res({ lat: p.coords.latitude, lng: p.coords.longitude }),
-      () => res(null), { enableHighAccuracy: true, timeout: 8000, maximumAge: 60000 });
+    navigator.geolocation.getCurrentPosition(p => {
+      lastFix = { lat: p.coords.latitude, lng: p.coords.longitude, t: Date.now() };
+      startWatch(); res({ lat: lastFix.lat, lng: lastFix.lng });
+    }, () => res(null), { enableHighAccuracy: true, timeout: 8000, maximumAge: 600000 });
   });
 }
 async function useMyLocation(){
