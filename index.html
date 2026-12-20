@@ -210,7 +210,8 @@ html[data-skin=beige] #list .item{border-bottom-color:rgba(60,40,10,.07)}
 <!-- =============================== 지도 =============================== -->
 <style>
 #mapScr{background:var(--gray)}
-#map{position:absolute;inset:0}
+#map{position:absolute;inset:0;touch-action:none;-webkit-user-select:none;user-select:none}
+html,body{overscroll-behavior:none}
 .map-top{position:absolute;left:0;right:0;top:0;padding:calc(12px + var(--safe-t)) 12px 0;display:flex;gap:8px;z-index:30;pointer-events:none}
 .map-top>*{pointer-events:auto}
 .map-top .iconbtn{background:#fff;box-shadow:var(--shadow);width:52px;height:52px;border-radius:14px}
@@ -221,7 +222,8 @@ html[data-skin=beige] #list .item{border-bottom-color:rgba(60,40,10,.07)}
 .mybtn{position:absolute;left:50%;transform:translateX(-50%);top:calc(72px + var(--safe-t));white-space:nowrap;z-index:30;height:40px;padding:0 14px 0 10px;border-radius:999px;background:#fff;box-shadow:var(--shadow);
   display:flex;align-items:center;gap:6px;font-size:14px;font-weight:700;color:var(--ink)}
 .mybtn:active{background:var(--gray)}
-.mk{transform:translate(-50%,-100%);cursor:pointer;filter:drop-shadow(0 3px 6px rgba(0,0,0,.25))}
+.mk{transform:translate(-50%,-100%);cursor:pointer}
+.mk .b{box-shadow:0 2px 5px rgba(0,0,0,.22)}
 .mk .b{background:var(--brand);color:#fff;font-size:12px;font-weight:700;padding:5px 9px;border-radius:999px;white-space:nowrap;max-width:140px;overflow:hidden;text-overflow:ellipsis;border:2px solid #fff}
 .mk .t{width:0;height:0;margin:-1px auto 0;border:7px solid transparent;border-top-color:var(--brand);border-bottom:0}
 .mk.sel .b{background:var(--ink)}.mk.sel .t{border-top-color:var(--ink)}
@@ -579,6 +581,7 @@ const MapA = {
     this.map = new kakao.maps.Map($('#map'), { center: new kakao.maps.LatLng(c.lat, c.lng), level: 4 });
     this.geo = new kakao.maps.services.Geocoder();
     this.places = new kakao.maps.services.Places();
+    kakao.maps.event.addListener(this.map, 'idle', () => this.refreshMarks());
     kakao.maps.event.addListener(this.map, 'click', e => {
       if (Date.now() - this.lastOverlayClick < 400) return;
       this.clickCb && this.clickCb(e.latLng.getLat(), e.latLng.getLng());
@@ -589,6 +592,7 @@ const MapA = {
     this.map = L.map('map', { zoomControl: false, attributionControl: false }).setView([c.lat, c.lng], 16);
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19 }).addTo(this.map);
     $('#attrib').innerHTML = '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>';
+    this.map.on('moveend', () => this.refreshMarks());
     this.map.on('click', e => this.clickCb && this.clickCb(e.latlng.lat, e.latlng.lng));
   },
   relayout(){ if (!this.map) return; this.kind === 'kakao' ? this.map.relayout() : this.map.invalidateSize(); },
@@ -603,8 +607,6 @@ const MapA = {
     else this.map.fitBounds(points.map(p => [p.lat, p.lng]), { paddingTopLeft: [40, 140], paddingBottomRight: [40, padB] });
   },
   _overlay(lat, lng, el, z){
-    el.addEventListener('mousedown', e => e.stopPropagation());
-    el.addEventListener('touchstart', e => e.stopPropagation(), { passive: true });
     if (this.kind === 'kakao'){
       const o = new kakao.maps.CustomOverlay({ position: new kakao.maps.LatLng(lat, lng), content: el, xAnchor: 0, yAnchor: 0, zIndex: z || 1, clickable: true });
       o.setMap(this.map); return { remove: () => o.setMap(null) };
@@ -613,13 +615,40 @@ const MapA = {
     L.DomEvent.disableClickPropagation(el);
     return { remove: () => m.remove() };
   },
-  clear(){ this.marks.forEach(m => m.remove()); this.marks = []; },
-  addMark(t, onClick, cls){
+  /* 핀: 전체 목록(pool)은 들고 있고, 지금 화면(+주변 절반)에 있는 것만 실제로 그림 */
+  pool: [], shown: new Map(),
+  clear(){ this.setMarks([]); },
+  setMarks(items){
+    this.pool = items;
+    this.shown.forEach(o => o.remove()); this.shown.clear();
+    this.refreshMarks();
+  },
+  bounds(){
+    if (!this.map) return null;
+    if (this.kind === 'kakao'){ const b = this.map.getBounds(), sw = b.getSouthWest(), ne = b.getNorthEast();
+      return { s: sw.getLat(), w: sw.getLng(), n: ne.getLat(), e: ne.getLng() }; }
+    const b = this.map.getBounds(); return { s: b.getSouth(), w: b.getWest(), n: b.getNorth(), e: b.getEast() };
+  },
+  refreshMarks(){
+    const b = this.bounds(); if (!b) return;
+    const dy = (b.n - b.s) / 2, dx = (b.e - b.w) / 2, keep = new Set();
+    let n = 0;
+    for (const it of this.pool){
+      const t = it.t;
+      if (t.lat < b.s - dy || t.lat > b.n + dy || t.lng < b.w - dx || t.lng > b.e + dx) continue;
+      if (++n > 200) break;   // 한 화면 최대 200개
+      keep.add(t.id);
+      if (!this.shown.has(t.id)) this.shown.set(t.id, this._markEl(it));
+    }
+    this.shown.forEach((o, id) => { if (!keep.has(id)){ o.remove(); this.shown.delete(id); } });
+  },
+  addMark(t, onClick, cls){ this.pool.push({ t, onClick, cls }); this.refreshMarks(); },
+  _markEl({ t, onClick, cls }){
     const el = document.createElement('div'); el.className = 'mk' + (cls ? ' ' + cls : ''); el.dataset.id = t.id;
     el.innerHTML = '<div class="b"></div><div class="t"></div>';
     el.querySelector('.b').textContent = t.place || t.building || t.name || '화장실';
     el.addEventListener('click', e => { e.stopPropagation(); this.lastOverlayClick = Date.now(); onClick(t); });
-    this.marks.push(this._overlay(t.lat, t.lng, el, 2));
+    return this._overlay(t.lat, t.lng, el, 2);
   },
   select(id){ document.querySelectorAll('.mk[data-id]').forEach(e => e.classList.toggle('sel', e.dataset.id === id)); },
   setPin(lat, lng){
@@ -1196,9 +1225,10 @@ function hidePlace(keepHint){
 
 /* ---------------- 지도 그리기 ---------------- */
 function drawMap(recenter = true){
-  MapA.clear(); MapA.clearPin();
-  (S.mode === 'add' ? Store.cache : visibleRegistered()).forEach(t => MapA.addMark(t, t2 => { MapA.select(t2.id); S.mode === 'add' ? openForm(t2) : openDetail(t2); }));
-  if (S.mode === 'find') brandItems().forEach(b => MapA.addMark(b, x => openBrand(x), 'b' + b.brand));
+  MapA.clearPin();
+  const items = (S.mode === 'add' ? Store.cache : visibleRegistered()).map(t => ({ t, onClick: t2 => { MapA.select(t2.id); S.mode === 'add' ? openForm(t2) : openDetail(t2); } }));
+  if (S.mode === 'find') brandItems().forEach(b => items.push({ t: b, onClick: x => openBrand(x), cls: 'b' + b.brand }));
+  MapA.setMarks(items);
   if (S.me) MapA.setMe(S.me);
   const hint = $('#hint');
   if (S.mode === 'add'){
@@ -1215,12 +1245,29 @@ function drawMap(recenter = true){
 }
 MapA.load().then(() => MapA.onClick(async (lat, lng) => {
   if (S.mode !== 'add') return;
-  if (!$('#pw').hidden || !$('#rs').hidden) hidePlace(true);
+  if (!$('#rs').hidden) hidePlace(true);
+  if ($('#sheet').classList.contains('on')) return;
   $('#hint').hidden = true;
   MapA.setPin(lat, lng);
-  const addr = await MapA.reverse(lat, lng);
-  openForm({ lat, lng, jibun: addr.jibun || '', road: addr.road || '', building: addr.building || '' });
+  showPinCard(lat, lng);
 })).catch(e => toast(e.message));
+/* 지도를 탭하면 핀만 꽂고, 아래 카드의 버튼을 눌러야 입력창이 열림 (지도는 계속 움직일 수 있음) */
+function showPinCard(lat, lng){
+  const w = $('#pw');
+  w.innerHTML = `
+    <button class="pw-x" id="pinX" aria-label="닫기"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#4E5968" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    <div class="pw-n" style="font-size:18px">이 위치에 화장실을 추가할까요?</div>
+    <div class="pw-m">핀 위치가 다르면 지도의 다른 곳을 눌러 옮겨주세요.</div>
+    <button class="btn pri" id="pinGo">여기에 화장실 추가</button>`;
+  w.hidden = false;
+  $('#pinX').onclick = () => { w.hidden = true; MapA.clearPin(); $('#hint').hidden = false; };
+  $('#pinGo').onclick = async e => {
+    const b = e.currentTarget; b.disabled = true; b.textContent = '주소 확인 중…';
+    const addr = await MapA.reverse(lat, lng);
+    w.hidden = true;
+    openForm({ lat, lng, jibun: addr.jibun || '', road: addr.road || '', building: addr.building || '' });
+  };
+}
 $('#myBtn').addEventListener('click', async () => {
   const p = await locate();
   if (!p) return toast('위치 권한을 허용해주세요');
