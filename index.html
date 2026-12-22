@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Diphylleia&display=swap">
-<script>try{const s=JSON.parse(localStorage.getItem("mytoilet.settings"))||{};const r=document.documentElement;r.dataset.skin=s.skin||"purple";r.dataset.font=s.font||"pretendard";r.dataset.device=s.device||"auto";var T={purple:'#713CED',beige:'#F3EBDD',white:'#FFFFFF',autumn:'#8A5A35'};document.querySelector("meta[name=theme-color]").setAttribute("content",T[s.skin||"purple"]||T.purple)}catch(e){}</script>
+<script>try{const s=JSON.parse(localStorage.getItem("mytoilet.settings"))||{};const r=document.documentElement;r.dataset.skin=s.skin||"purple";r.dataset.font=s.font||"pretendard";var T={purple:'#713CED',beige:'#F3EBDD',white:'#FFFFFF',autumn:'#8A5A35'};document.querySelector("meta[name=theme-color]").setAttribute("content",T[s.skin||"purple"]||T.purple)}catch(e){}</script>
 <script>
 /* ================================================================
    설정 — 여기만 채우면 됩니다
@@ -46,9 +46,8 @@ window.CONFIG = {
 html,body{height:100%}
 html{--font:Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;--side:20px;--pill-h:68px;--pill-fs:21px}
 html[data-font=diphylleia]{--font:"Diphylleia",Pretendard,-apple-system,"Apple SD Gothic Neo",serif}
-/* 기기별: 15 Pro·16 = 393×852, 16 Pro = 402×874 */
-html[data-device=ip15pro],html[data-device=ip16]{--side:20px;--pill-h:66px;--pill-fs:20px}
-html[data-device=ip16pro]{--side:22px;--pill-h:68px;--pill-fs:21px}
+/* 화면 크기 자동 맞춤: 폭 320(SE 1세대) ~ 440(17 Pro Max)까지 부드럽게 늘고 줄어듦 */
+html{--side:clamp(16px,5.2vw,24px);--pill-h:clamp(56px,calc(42px + 6.6vw),72px);--pill-fs:clamp(17px,calc(10px + 2.8vw),22px)}
 body{margin:0;word-break:keep-all;overflow-wrap:anywhere;font:16px/1.5 var(--font);color:var(--ink);background:#fff;overflow:hidden;letter-spacing:-.01em}
 button,input,textarea,select{font:inherit;color:inherit;letter-spacing:inherit}
 button{cursor:pointer;border:0;background:none;padding:0}
@@ -469,7 +468,35 @@ textarea.in{height:88px;padding:12px 14px;resize:vertical}
 .rs.wob{animation:wobble .45s ease}
 .cnt{color:var(--ink3);font-weight:500;font-variant-numeric:tabular-nums;white-space:nowrap}
 .banner{background:#FFF7E0;color:#8A5A00;font-size:13px;padding:8px 20px;line-height:1.45}
-@media(max-width:420px){.pill{height:62px;font-size:19px}}
+/* 작은 폭 (SE 1세대 320 ~ 360) */
+@media(max-width:360px){
+  .hd b{font-size:20px}.hd img{height:34px}
+  .topbar h1{font-size:18px}
+  .item{padding:16px var(--side);gap:12px}.item .ic{width:38px;height:38px;border-radius:12px}
+  .item .t{font-size:16px}.item .d{min-width:66px;font-size:14px}
+  .chip{font-size:11.5px}
+  .sh-body{padding:12px 16px 18px}.sh-foot{padding-left:16px;padding-right:16px}
+  .bchips button{height:36px;font-size:14px}
+  .seg button,.t24,.none-btn{font-size:14px}
+  .pp2 button{padding:0 8px;font-size:12px}
+  .intro b{font-size:26px}
+}
+/* 큰 폭 (Plus·Pro Max 428 ~ 440) */
+@media(min-width:428px) and (max-width:767px){
+  body{font-size:17px}
+  .item .t{font-size:18px}.item .a,.item .fl{font-size:15px}
+  .sh-title{font-size:23px}
+  .intro img{height:108px}
+}
+/* 세로가 짧은 화면 (SE 2·3세대, 8: 375×667) */
+@media(max-height:700px){
+  .hd{height:64px;padding-top:12px;padding-bottom:12px}
+  .pill + .pill{margin-top:12px}
+  .intro img{height:76px}.intro b{font-size:26px}
+  .sheet{max-height:92vh}
+  .f{margin-top:16px}
+  .rs{height:min(64vh,600px)}
+}
 </style>
 <div class="dim" id="dim"></div>
 <div class="sheet" id="sheet" role="dialog" aria-modal="true">
@@ -884,10 +911,11 @@ async function useMyLocation(){
 }
 
 /* ---------------- 설정 (핸드폰·화면 색상·글씨체) ---------------- */
-const SET = Object.assign({ skin: 'purple', font: 'pretendard', device: 'auto' }, LS.get('mytoilet.settings', {}));
+const SET = Object.assign({ skin: 'purple', font: 'pretendard' }, LS.get('mytoilet.settings', {}));
+delete SET.device;   // 예전 기기 설정은 쓰지 않음 (자동 맞춤)
 function applySet(){
   const r = document.documentElement;
-  r.dataset.skin = SET.skin; r.dataset.font = SET.font; r.dataset.device = SET.device;
+  r.dataset.skin = SET.skin; r.dataset.font = SET.font;
   // 사파리가 바뀐 값을 놓치지 않도록 theme-color 태그를 새로 만들어 교체
   const T = {purple:'#713CED',beige:'#F3EBDD',white:'#FFFFFF',autumn:'#8A5A35'};
   const old = document.querySelector('meta[name=theme-color]'), m = document.createElement('meta');
@@ -896,7 +924,6 @@ function applySet(){
 }
 applySet();
 const OPTS = {
-  device: [['auto', '자동'], ['ip15pro', 'iPhone 15 Pro'], ['ip16pro', 'iPhone 16 Pro'], ['ip16', 'iPhone 16']],
   skin: [['purple', '보라', '#713CED', '#fff'], ['beige', '베이지', '#F3EBDD', '#191F28'], ['white', '화이트', '#FFFFFF', '#191F28'], ['autumn', '가을 낙엽', '#8A5A35', '#F5E9D6']],
   font: [['pretendard', '프리텐다드', 'Pretendard'], ['diphylleia', '디필레아', 'Diphylleia']]
 };
@@ -907,7 +934,6 @@ function openSettings(){
       <button type="button" class="admbtn ${ADMIN.on ? 'on' : ''}" id="admBtn">${ADMIN.on ? '관리자모드 켜짐' : '관리자모드'}</button>
       <span style="flex:1"></span><button type="button" class="close-btn" id="sClose">닫기</button></div>
     ${ADMIN.on ? '<div class="f"><span class="lb">삭제 요청</span><div id="reqList" class="reqs"><div class="skel" style="width:70%"></div></div></div>' : ''}
-    ${grp('device', '핸드폰', ([v, l]) => `<button type="button" data-v="${v}" class="${SET.device === v ? 'on' : ''}">${l}</button>`)}
     ${grp('skin', '화면 색상', ([v, l, bg, ink]) => `<button type="button" data-v="${v}" class="${SET.skin === v ? 'on' : ''}"><i style="background:${bg};color:${ink}">가</i>${l}</button>`)}
     ${grp('font', '글씨체', ([v, l, fam]) => `<button type="button" data-v="${v}" class="${SET.font === v ? 'on' : ''}" style="font-family:'${fam}',Pretendard,sans-serif"><b>마이토일렛 화장실 찾기</b>${l}</button>`)}`,
     `<button class="btn pri" id="sDone">완료</button>`);
