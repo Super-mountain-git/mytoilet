@@ -47,7 +47,7 @@ html,body{height:100%}
 html{--font:Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;--side:20px;--pill-h:68px;--pill-fs:21px}
 html[data-font=diphylleia]{--font:"Diphylleia",Pretendard,-apple-system,"Apple SD Gothic Neo",serif}
 /* 화면 크기 자동 맞춤: 폭 320(SE 1세대) ~ 440(17 Pro Max)까지 부드럽게 늘고 줄어듦 */
-html{--side:clamp(16px,5.2vw,24px);--pill-h:clamp(56px,calc(42px + 6.6vw),72px);--pill-fs:clamp(17px,calc(10px + 2.8vw),22px)}
+html{--side:clamp(16px,5.2vw,24px);--pill-h:clamp(58px,calc(42px + 6.5vw),70px);--pill-fs:clamp(17px,calc(10px + 2.3vw),20px)}
 body{margin:0;word-break:keep-all;overflow-wrap:anywhere;font:16px/1.5 var(--font);color:var(--ink);background:#fff;overflow:hidden;letter-spacing:-.01em}
 button,input,textarea,select{font:inherit;color:inherit;letter-spacing:inherit}
 button{cursor:pointer;border:0;background:none;padding:0}
@@ -72,10 +72,10 @@ html[data-skin=purple]{--top:#713CED}html[data-skin=beige]{--top:#F3EBDD}html[da
 
 <!-- =============================== 홈 =============================== -->
 <style>
-#home{--hbg:var(--brand);--hink:#fff;--pbg:#fff;--pink:#191F28;--pshadow:0 6px 20px rgba(40,10,120,.18);background:var(--hbg);color:var(--hink)}
-html[data-skin=beige] #home{--hbg:#F3EBDD;--hink:#191F28;--pbg:#fff;--pshadow:0 4px 16px rgba(80,60,30,.10)}
-html[data-skin=white] #home{--hbg:#fff;--hink:#191F28;--pbg:#F2F4F6;--pshadow:none}
-html[data-skin=autumn] #home{--hbg:#8A5A35;--hink:#F5E9D6;--pbg:#F5E9D6;--pink:#3B2415;--pshadow:0 6px 20px rgba(40,20,5,.28)}
+#home{--hbg:var(--brand);--hink:#fff;--pbg:#fff;--pink:#191F28;--sbg:rgba(255,255,255,.17);--sink:#fff;background:var(--hbg);color:var(--hink)}
+html[data-skin=beige] #home{--hbg:#F3EBDD;--hink:#191F28;--pbg:var(--brand);--pink:#fff;--sbg:rgba(91,67,48,.11);--sink:#463222}
+html[data-skin=white] #home{--hbg:#fff;--hink:#191F28;--pbg:#191F28;--pink:#fff;--sbg:rgba(25,31,40,.07);--sink:#191F28}
+html[data-skin=autumn] #home{--hbg:#8A5A35;--hink:#F5E9D6;--pbg:#F5E9D6;--pink:#3B2415;--sbg:rgba(245,233,214,.18);--sink:#F5E9D6}
 html[data-skin=beige] #list,html[data-skin=autumn] #list{background:#F3EBDD}
 html[data-skin=autumn] #list .search{background:rgba(60,40,10,.06)}
 html[data-skin=autumn] #list .sep{background:rgba(60,40,10,.06)}
@@ -90,18 +90,20 @@ html[data-skin=beige] #list .item{border-bottom-color:rgba(60,40,10,.07)}
 .hd b{font-size:22px;font-weight:800;letter-spacing:-.03em}
 .hd img{height:40px;width:auto;object-fit:contain;filter:drop-shadow(0 2px 4px rgba(0,0,0,.12))}
 .home-main{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 var(--side)}
-.pill{position:relative;width:min(560px,100%);height:var(--pill-h);border-radius:18px;display:flex;align-items:center;justify-content:center;gap:10px;padding:0 56px;
-  background:var(--pbg);border:0;color:var(--pink);font-size:var(--pill-fs);font-weight:700;box-shadow:var(--pshadow);white-space:nowrap;
-  transition:background .15s,transform .14s cubic-bezier(.2,.8,.2,1);overflow:hidden;-webkit-user-select:none;user-select:none}
-@media (hover:hover) and (pointer:fine){.pill:hover{filter:brightness(.98)}}
-.pill.press{transform:scale(.95)}
-.pill .rip{position:absolute;border-radius:50%;background:currentColor;opacity:.16;pointer-events:none;transform:scale(0)}
+.pill{position:relative;width:min(560px,100%);height:var(--pill-h);border-radius:22px;display:flex;align-items:center;justify-content:center;gap:8px;padding:0 24px;
+  background:var(--pbg);border:0;color:var(--pink);font-size:var(--pill-fs);font-weight:600;letter-spacing:-.02em;line-height:1.2;white-space:nowrap;
+  -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;
+  transition:scale .38s cubic-bezier(.22,1,.36,1),opacity .25s ease-out}   /* 손을 떼면 튕김 없이 지금 크기에서 부드럽게 돌아옴 */
+.pill + .pill{background:var(--sbg);color:var(--sink)}
+@media (hover:hover) and (pointer:fine){.pill:hover{filter:brightness(.97)}}
+.pill.press{scale:.97;opacity:.82;transition:scale .1s ease-out,opacity .1s ease-out}   /* 닿는 순간 바로 */
+@media (prefers-contrast:more){.pill + .pill{box-shadow:inset 0 0 0 2px currentColor}}
+.pill:focus-visible{outline-color:currentColor;outline-offset:-6px}
 .home-main.pre .pill{opacity:0}
 .home-main.enter .pill{animation:popUp .22s cubic-bezier(.2,.8,.2,1) both}
 .home-main.enter .pill + .pill{animation-delay:.06s}
 .pill svg{stroke:currentColor}
-.pill .ar{position:absolute;right:24px;top:50%;margin-top:-10px;opacity:.45}
-.pill + .pill{margin-top:16px}
+.pill + .pill{margin-top:12px}
 </style>
 <section id="home" class="screen on">
   <header class="hd">
@@ -112,12 +114,10 @@ html[data-skin=beige] #list .item{border-bottom-color:rgba(60,40,10,.07)}
     <button class="pill" id="goFind">
       <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
       찾기
-      <svg class="ar" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="m9 5 7 7-7 7"/></svg>
     </button>
     <button class="pill" id="goAdd">
       <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
       정보 추가
-      <svg class="ar" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="m9 5 7 7-7 7"/></svg>
     </button>
   </main>
 </section>
@@ -553,7 +553,12 @@ html[data-skin=autumn]{--ibg:#8A5A35;--iink:#F5E9D6;--w1:#E8C9A4;--w2:#B07A4A;--
    안쪽 둥글기 = 바깥 둥글기 - 안쪽 여백 (모서리가 같은 중심을 공유) */
 :root{--edge:10px;--pad:16px;--r-sheet:40px;--r-in:calc(var(--r-sheet) - var(--pad));--r-f:16px}
 @media(max-width:379px){:root{--edge:8px;--pad:14px;--r-sheet:34px;--r-f:14px}}
-.pill,.map-top .iconbtn,.search,.search .go,.close-btn,.iconbtn,.pw-x,.optbtn{border-radius:999px}
+/* 아이폰 화면 모서리 둥글기 - 가장자리 여백(10) = 시트 둥글기. 15·16 / Plus·Pro Max(예전) → 45, 16 Pro·17 / 16·17 Pro Max → 52 */
+@media (min-width:392px) and (max-width:394px),(min-width:428px) and (max-width:432px){:root{--r-sheet:45px;--pad:18px}}
+@media (min-width:400px) and (max-width:405px),(min-width:436px) and (max-width:444px){:root{--r-sheet:52px;--pad:20px}}
+/* 카카오 축척·로고: 아래 창(또는 리스트로 보기 버튼) 바로 위에 (지도 출처 표시라 숨기지 않음) */
+#map > .kk-logo{left:calc(var(--edge) + 12px)!important;bottom:var(--logo-b,calc(86px + var(--safe-b)))!important}
+.map-top .iconbtn,.search,.search .go,.close-btn,.iconbtn,.pw-x,.optbtn{border-radius:999px}
 .search{padding:0 7px 0 18px}
 .map-top{padding:calc(var(--edge) + var(--safe-t)) var(--edge) 0}
 .btn{border-radius:var(--r-in)}
@@ -714,6 +719,20 @@ function norm(r){
 /* =========================================================
    지도 어댑터 — 카카오맵(키 있을 때) / 오픈스트리트맵(기본)
    ========================================================= */
+/* 카카오 축척·로고를 아래에 뜨는 창 바로 위로 */
+function liftLogo(){
+  const box = $('#map'), a = box.querySelector('a[href*="map.kakao.com"]'), el = a && [...box.children].find(c => c.contains(a));
+  if (!el) return;
+  el.classList.add('kk-logo');
+  const panels = [$('#pw'), $('#rs')];
+  const put = () => {
+    const p = panels.find(x => x.offsetHeight);
+    if (p) box.style.setProperty('--logo-b', Math.round(p.offsetHeight + (parseFloat(getComputedStyle(p).bottom) || 0) + 4) + 'px');
+    else box.style.removeProperty('--logo-b');
+  };
+  put();
+  if (window.ResizeObserver && !box._logoRO){ box._logoRO = new ResizeObserver(put); panels.forEach(p => box._logoRO.observe(p)); }
+}
 const MapA = {
   kind: C.KAKAO_JS_KEY ? 'kakao' : 'osm',
   map: null, marks: [], pin: null, me: null, clickCb: null, lastOverlayClick: 0,
@@ -734,6 +753,7 @@ const MapA = {
   _initKakao(){
     const c = C.DEFAULT_CENTER;
     this.map = new kakao.maps.Map($('#map'), { center: new kakao.maps.LatLng(c.lat, c.lng), level: 4 });
+    liftLogo();
     this.geo = new kakao.maps.services.Geocoder();
     this.places = new kakao.maps.services.Places();
     kakao.maps.event.addListener(this.map, 'idle', () => this.refreshMarks());
@@ -1062,23 +1082,22 @@ function openDeleteRequest(t){
 }
 
 /* ---------------- 찾기: 리스트 ---------------- */
-/* 홈 버튼: 누르면 쏙 들어갔다 튕겨 나오고, 누른 자리에서 물결이 퍼진 뒤 화면 이동 */
+/* 홈 버튼: 닿는 순간 살짝 작아지고 어두워짐. 손가락이 버튼을 벗어나면 풀리고, 돌아오면 다시 눌림 */
 function pressGo(btn, go){
-  btn.addEventListener('pointerdown', e => {
-    btn.classList.add('press');
-    if (still()) return;
-    const r = btn.getBoundingClientRect(), d = Math.max(r.width, r.height) * 2.2, rip = document.createElement('span');
-    rip.className = 'rip'; rip.setAttribute('aria-hidden', 'true');
-    Object.assign(rip.style, { width: d + 'px', height: d + 'px', left: (e.clientX - r.left - d / 2) + 'px', top: (e.clientY - r.top - d / 2) + 'px' });
-    btn.appendChild(rip);
-    rip.animate([{ transform: 'scale(0)', opacity: .22 }, { transform: 'scale(1)', opacity: 0 }], { duration: 420, easing: 'ease-out' }).onfinish = () => rip.remove();
+  const set = on => btn.classList.toggle('press', on);
+  let pid = null;
+  btn.addEventListener('pointerdown', e => { if (e.button) return; pid = e.pointerId; set(true); });
+  btn.addEventListener('pointermove', e => {
+    if (e.pointerId !== pid) return;
+    const r = btn.getBoundingClientRect(), m = 10;
+    set(e.clientX > r.left - m && e.clientX < r.right + m && e.clientY > r.top - m && e.clientY < r.bottom + m);
   });
-  const up = () => btn.classList.remove('press');
-  btn.addEventListener('pointerup', up); btn.addEventListener('pointerleave', up); btn.addEventListener('pointercancel', up);
+  const up = () => { pid = null; set(false); };
+  btn.addEventListener('pointerup', up); btn.addEventListener('pointercancel', up);
+  btn.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') up(); });
   btn.addEventListener('click', () => {
     if (still()){ go(); return; }
-    btn.animate([{ transform: 'scale(.95)' }, { transform: 'scale(1.02)' }, { transform: 'none' }], { duration: 220, easing: 'cubic-bezier(.2,.8,.2,1)' });
-    go();                  // 기다리지 않고 바로 이동 (홈은 뒤에서 물결이 이어지며 자연스럽게 가려짐)
+    go();                  // 기다리지 않고 바로 이동 (홈은 뒤에서 자연스럽게 가려짐)
     const home = $('#home'), next = document.querySelector('.screen.on');
     if (!next || next === home) return;
     home.classList.add('leaving');
@@ -1086,6 +1105,23 @@ function pressGo(btn, go){
     a.onfinish = a.oncancel = () => home.classList.remove('leaving');
   });
 }
+/* 홈 버튼 모서리를 아이폰처럼 서서히 휘는 곡선으로 (웹 기본 둥글기는 단순한 원). 안 되는 브라우저는 기본 둥글기 22px 그대로 */
+function appleCorner(el, want){
+  const draw = () => {
+    const w = el.offsetWidth, h = el.offsetHeight; if (!w || !h) return;
+    const r = Math.min(want, Math.min(w, h) / 2 / 1.528665), n = v => +v.toFixed(2);
+    const K = [1.528665, 1.08849296, .86840694, .63149379, .07491139, .37282383, .16905956].map(k => k * r), [a, b, c, d, e, f, g] = K;
+    const P = (x, y) => n(x) + ' ' + n(y);
+    el.style.clipPath = `path('M${P(a, 0)}L${P(w - a, 0)}C${P(w - b, 0)} ${P(w - c, 0)} ${P(w - d, e)}C${P(w - f, g)} ${P(w - g, f)} ${P(w - e, d)}C${P(w, c)} ${P(w, b)} ${P(w, a)}` +
+      `L${P(w, h - a)}C${P(w, h - b)} ${P(w, h - c)} ${P(w - e, h - d)}C${P(w - g, h - f)} ${P(w - f, h - g)} ${P(w - d, h - e)}C${P(w - c, h)} ${P(w - b, h)} ${P(w - a, h)}` +
+      `L${P(a, h)}C${P(b, h)} ${P(c, h)} ${P(d, h - e)}C${P(f, h - g)} ${P(g, h - f)} ${P(e, h - d)}C${P(0, h - c)} ${P(0, h - b)} ${P(0, h - a)}` +
+      `L${P(0, a)}C${P(0, b)} ${P(0, c)} ${P(e, d)}C${P(g, f)} ${P(f, g)} ${P(d, e)}C${P(c, 0)} ${P(b, 0)} ${P(a, 0)}Z')`;
+    el.style.borderRadius = el.style.clipPath ? '0' : '';
+  };
+  draw();
+  if (window.ResizeObserver) new ResizeObserver(draw).observe(el); else addEventListener('resize', draw);
+}
+document.querySelectorAll('.pill').forEach(b => appleCorner(b, 24));
 pressGo($('#goFind'), () => goFind());
 async function goFind(){
   S.mode = 'find'; show('list'); renderListLoading();
