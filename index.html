@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Diphylleia&display=swap">
-<script>try{const s=JSON.parse(localStorage.getItem("mytoilet.settings"))||{};const r=document.documentElement;r.dataset.skin=s.skin||"purple";r.dataset.font=s.font||"pretendard";var T={purple:'#713CED',beige:'#F3EBDD',white:'#FFFFFF',autumn:'#8A5A35'};document.querySelector("meta[name=theme-color]").setAttribute("content",T[s.skin||"purple"]||T.purple)}catch(e){}</script>
+<script>try{const s=JSON.parse(localStorage.getItem("mytoilet.settings"))||{};const r=document.documentElement;r.dataset.skin=s.skin||"purple";r.dataset.font=s.font||"pretendard";var T={purple:'#713CED',beige:'#F3EBDD',white:'#FFFFFF',autumn:'#8A5A35'};document.querySelector("meta[name=theme-color]").setAttribute("content",T[s.skin||"purple"]||T.purple);if(sessionStorage.getItem("mytoilet.nointro")){r.dataset.nointro="1";sessionStorage.removeItem("mytoilet.nointro")}}catch(e){}</script>
 <script>
 /* ================================================================
    설정 — 여기만 채우면 됩니다
@@ -48,7 +48,7 @@ html{--font:Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","M
 html[data-font=diphylleia]{--font:"Diphylleia",Pretendard,-apple-system,"Apple SD Gothic Neo",serif}
 /* 화면 크기 자동 맞춤: 폭 320(SE 1세대) ~ 440(17 Pro Max)까지 부드럽게 늘고 줄어듦 */
 html{--side:clamp(16px,5.2vw,24px);--pill-h:clamp(58px,calc(42px + 6.5vw),70px);--pill-fs:clamp(17px,calc(10px + 2.3vw),20px)}
-body{margin:0;word-break:keep-all;overflow-wrap:anywhere;font:16px/1.5 var(--font);color:var(--ink);background:#fff;overflow:hidden;letter-spacing:-.01em}
+body{margin:0;word-break:keep-all;overflow-wrap:anywhere;font:16px/1.5 var(--font);color:var(--ink);background:var(--top,#fff);overflow:hidden;letter-spacing:-.01em}
 button,input,textarea,select{font:inherit;color:inherit;letter-spacing:inherit}
 button{cursor:pointer;border:0;background:none;padding:0}
 svg{display:block}
@@ -59,13 +59,16 @@ html[data-skin=beige]{--brand:#5B4330;--brand-d:#463222;--brand-l:#EFE5D6;--bran
 html[data-skin=white]{--brand:#191F28;--brand-d:#000;--brand-l:#EEF0F3;--brand-sh:rgba(0,0,0,.28)}
 html[data-skin=autumn]{--brand:#5A3416;--brand-d:#432611;--brand-l:#F1E3D0;--brand-sh:rgba(60,30,10,.35)}
 html{background:var(--top,#fff)}
+/* 아이폰 상태바 색: iOS 26부터 theme-color 대신 화면 맨 위에 고정된 요소의 배경색을 읽음. 그 색만 알려주는 보이지 않는 띠 */
+.sbar{position:fixed;left:0;right:0;top:0;height:12px;z-index:2147483647;pointer-events:none;color:transparent;background-color:var(--bar,var(--top,#fff));-webkit-background-clip:text;background-clip:text}
+html[data-nointro] .intro,html[data-nointro] .waves{display:none}
 html[data-skin=purple]{--top:#713CED}html[data-skin=beige]{--top:#F3EBDD}html[data-skin=white]{--top:#fff}html[data-skin=autumn]{--top:#8A5A35}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .spin{width:20px;height:20px;border-radius:50%;border:2.5px solid currentColor;border-right-color:transparent;animation:spin .7s linear infinite;opacity:.9}
 @keyframes spin{to{transform:rotate(360deg)}}
 @keyframes popUp{from{opacity:0;transform:translateY(14px) scale(.96)}to{opacity:1;transform:none}}
-@keyframes wobble{0%,100%{border-radius:var(--r-sheet)}30%{border-radius:60% 40% var(--r-sheet) var(--r-sheet) / 52px 32px var(--r-sheet) var(--r-sheet)}60%{border-radius:40% 60% var(--r-sheet) var(--r-sheet) / 32px 48px var(--r-sheet) var(--r-sheet)}}
+@keyframes wobble{0%,100%{border-radius:var(--r-win)}30%{border-radius:60% 40% var(--r-sheet) var(--r-sheet) / 26px 16px var(--r-sheet) var(--r-sheet)}60%{border-radius:40% 60% var(--r-sheet) var(--r-sheet) / 16px 24px var(--r-sheet) var(--r-sheet)}}
 </style>
 </head>
 <body>
@@ -558,10 +561,23 @@ html[data-skin=autumn]{--ibg:#8A5A35;--iink:#F5E9D6;--w1:#E8C9A4;--w2:#B07A4A;--
 @media (min-width:400px) and (max-width:405px),(min-width:436px) and (max-width:444px){:root{--r-sheet:52px;--pad:20px}}
 /* 카카오 축척·로고: 아래 창(또는 리스트로 보기 버튼) 바로 위에 (지도 출처 표시라 숨기지 않음) */
 #map > .kk-logo{left:calc(var(--edge) + 12px)!important;bottom:var(--logo-b,calc(86px + var(--safe-b)))!important}
-.map-top .iconbtn,.search,.search .go,.close-btn,.iconbtn,.pw-x,.optbtn{border-radius:999px}
+.iconbtn,.pw-x{border-radius:999px}
+/* 검색창도 메인 버튼과 같은 비율의 모서리. 안쪽 '검색' 버튼 = 바깥 둥글기 - 여백(7) */
+.search,.map-top .iconbtn{border-radius:18px}
+.search .go{border-radius:11px}
 .search{padding:0 7px 0 18px}
 .map-top{padding:calc(var(--edge) + var(--safe-t)) var(--edge) 0}
-.btn{border-radius:var(--r-in)}
+.btn{border-radius:16px}
+/* 창 맨 아래 버튼: 창 모서리에 닿는 아래쪽 끝만 창과 나란한 곡선(창 - 여백), 나머지는 작게 */
+.sh-foot .btn,.pk-f .btn,.pw>.btn:last-child{border-radius:var(--r-top)}
+/* 아래에 붙는 흰 창: 위쪽 좌우 = 맨 아래 버튼의 위쪽과 같은 둥글기, 아래쪽 = 아이폰 화면 곡선 */
+:root{--r-top:14px;--r-win:var(--r-top) var(--r-top) var(--r-sheet) var(--r-sheet)}
+#pw,#rs,#sheet,#picker .pk{border-radius:var(--r-win)}
+.sh-foot .btn:first-child,.pk-f .btn:first-child,.pw>.btn:last-child{border-bottom-left-radius:var(--r-in)}
+.sh-foot .btn:last-child,.pk-f .btn:last-child,.pw>.btn:last-child{border-bottom-right-radius:var(--r-in)}
+/* 글자가 있는 버튼은 알약 대신 같은 비율(높이의 약 1/3)의 모서리. 안쪽 아이콘 = 바깥 - 여백(6) */
+.bchips button,.mybtn{border-radius:14px}.bchips .bic,.bchips .oic{border-radius:8px}
+.fab{border-radius:18px}.close-btn,.optbtn,.rs .rb .pick{border-radius:12px}
 .sheet{bottom:var(--edge);width:min(640px,calc(100% - var(--edge) * 2));border-radius:var(--r-sheet);overflow:hidden;box-shadow:0 10px 40px rgba(0,0,0,.2)}
 .sh-body{padding:10px var(--pad) 20px}
 .sh-foot{padding:var(--pad)}
@@ -572,14 +588,15 @@ html[data-skin=autumn]{--ibg:#8A5A35;--iink:#F5E9D6;--w1:#E8C9A4;--w2:#B07A4A;--
 .rs ul{padding-bottom:12px}
 .pw{bottom:var(--edge);width:min(560px,calc(100% - var(--edge) * 2));border-radius:var(--r-sheet);padding:20px var(--pad) var(--pad)}
 .pw-x{right:var(--pad);top:var(--pad)}
-.pw-acts a,.in,.seg button,.t24,.none-btn,.setg button,.wheels::before{border-radius:var(--r-f)}
+.pw-acts a{border-radius:14px}
+.in,.seg button,.t24,.none-btn,.setg button,.wheels::before{border-radius:var(--r-f)}
 .gbox{border-radius:calc(var(--r-f) + 14px)}
 .gcard,.req{border-radius:20px}.rbtns .btn{border-radius:14px}
 .gtab,.pwtab{border-radius:var(--r-f)}.gtab button,.pwtab button{border-radius:calc(var(--r-f) - 4px)}
 .pp2,.sortseg{border-radius:14px}.pp2 button,.sortseg button{border-radius:11px}
 .set-skin i{border-radius:50%}
 .chip,.dist{border-radius:999px;padding-left:10px;padding-right:10px}
-.dtchip,.diff,.item .adel{border-radius:999px}
+.dtchip{border-radius:12px}.diff,.item .adel{border-radius:10px}
 
 /* ---------- 누르는 느낌: 손이 닿는 순간 ---------- */
 button,a{touch-action:manipulation}   /* 두 번 누르기를 기다리느라 생기는 지연 제거 */
@@ -925,6 +942,7 @@ const S = { mode: 'find', origin: null, originLabel: '', isMe: true, me: null, s
 let stack = ['home'];
 function show(id, push = true){
   document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === id));
+  paintBar();
   if (push && stack[stack.length - 1] !== id) stack.push(id);
   if (id === 'mapScr') MapA.load().then(() => { MapA.relayout(); drawMap(); }).catch(e => toast(e.message));
 }
@@ -981,8 +999,24 @@ function applySet(){
   const old = document.querySelector('meta[name=theme-color]'), m = document.createElement('meta');
   m.name = 'theme-color'; m.content = T[SET.skin] || T.purple; old ? old.replaceWith(m) : document.head.appendChild(m);
   LS.set('mytoilet.settings', SET);
+  paintBar();
+}
+/* 상태바 색 = 지금 화면의 배경색. 띠를 새로 만들어 넣어야 사파리가 색을 다시 읽음 */
+function paintBar(){
+  const on = document.querySelector('.screen.on'), home = !on || on.id === 'home';
+  document.querySelectorAll('.sbar').forEach(x => x.remove());
+  const bar = document.createElement('div'); bar.className = 'sbar'; bar.setAttribute('aria-hidden', 'true');
+  if (!home) bar.style.setProperty('--bar', getComputedStyle($('#list')).backgroundColor);
+  document.body.appendChild(bar);
 }
 applySet();
+/* 홈 화면에 설치한 아이폰 앱은 실행할 때의 상태바 색을 붙들고 있어서, 색을 바꾸고 설정을 닫으면 조용히 새로 열기 (인트로 생략) */
+const BOOT_SKIN = SET.skin;
+function syncStatusBar(){
+  if (navigator.standalone !== true || SET.skin === BOOT_SKIN) return;
+  try { sessionStorage.setItem('mytoilet.nointro', '1'); } catch (_) {}
+  setTimeout(() => location.reload(), 240);
+}
 const OPTS = {
   skin: [['purple', '보라', '#713CED', '#fff'], ['beige', '베이지', '#F3EBDD', '#191F28'], ['white', '화이트', '#FFFFFF', '#191F28'], ['autumn', '가을 낙엽', '#8A5A35', '#F5E9D6']],
   font: [['pretendard', '프리텐다드', 'Pretendard'], ['diphylleia', '디필레아', 'Diphylleia']]
@@ -1565,7 +1599,7 @@ function openSheet(body, foot, isForm = false){
   $('#shBody').scrollTop = 0;
   $('#dim').classList.add('on'); $('#sheet').classList.add('on');
 }
-function closeSheet(){
+function closeSheet(){ syncStatusBar();
   sheetReset(); formOpen = dirty = false;
   $('#dim').classList.remove('on'); $('#sheet').classList.remove('on');
   MapA.select(null);
@@ -1872,7 +1906,7 @@ function hideIntro(){
   if (introDone) return; introDone = true;
   const intro = $('#intro'), waves = $('#waves'), main = $('#home .home-main');
   const showButtons = () => { main.classList.remove('pre'); main.classList.add('enter'); setTimeout(() => main.classList.remove('enter'), 450); };
-  if (still()){ intro.remove(); waves.remove(); main.classList.remove('pre'); return; }
+  if (still() || document.documentElement.dataset.nointro){ intro.remove(); waves.remove(); main.classList.remove('pre'); return; }
   flyLogo($('#introLogo'), $('.hd img'));
   waves.classList.add('in');
   setTimeout(() => { intro.remove(); waves.classList.replace('in', 'out'); showButtons(); }, 320);
@@ -1880,6 +1914,7 @@ function hideIntro(){
 }
 $('#intro').addEventListener('click', hideIntro);            // 누르면 바로 전환
 $('#intro').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') hideIntro(); });
+if (document.documentElement.dataset.nointro) hideIntro();
 setTimeout(hideIntro, Math.max(0, 900 - performance.now()));   // 페이지가 열린 순간부터 0.9초 (스크립트가 늦게 시작해도 1.5초 안에 끝나게)
 }
 </script>
